@@ -54,7 +54,7 @@ Matching results are sorted by deadline, with the nearest deadline shown first.
 - Add, edit, and delete scholarship records
 - Manage scholarship details and eligibility attributes
 
-## Technology Stack
+## Current Technology Stack
 
 | Area | Technology |
 | --- | --- |
@@ -69,6 +69,8 @@ Matching results are sorted by deadline, with the nearest deadline shown first.
 | Validation | Joi |
 | Frontend | HTML, CSS, JavaScript, Bootstrap |
 | News data | GNews API |
+
+The current application renders pages with EJS. **Next.js, TypeScript, Redis/BullMQ, and the scraper/AI worker are planned upgrades, not part of the current implementation.** See the [ScholarEase technology stack and upgrade guide](./docs/TECH_STACK.md) for the target architecture and incremental migration plan.
 
 ## Project Structure
 
