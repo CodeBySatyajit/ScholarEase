@@ -1,0 +1,66 @@
+.page {
+  width: min(100% - 2rem, 75rem);
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.hero {
+  padding: 4rem 1.5rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+}
+
+.subtitle {
+  max-width: 42rem;
+  margin: 1rem auto 0;
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.mission {
+  max-width: 54rem;
+  margin: 2rem auto 0;
+  padding: 2rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(37 35 58 / 8%);
+}
+
+.icon {
+  font-size: 2rem;
+}
+
+.mission h2 {
+  margin: 0.75rem 0;
+  color: #596bd6;
+}
+
+.mission p {
+  color: #55536a;
+  line-height: 1.75;
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    padding: 3rem 1rem;
+  }
+
+  .mission {
+    padding: 1.5rem;
+  }
+}

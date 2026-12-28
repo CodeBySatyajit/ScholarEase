@@ -1,0 +1,15 @@
+:root {
+  color-scheme: light;
+  color: #25233a;
+  background: #f8f9fc;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+}

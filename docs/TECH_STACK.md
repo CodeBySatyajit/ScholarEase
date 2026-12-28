@@ -106,4 +106,4 @@ Do not migrate authentication, data models, or every page in one rewrite. Preser
 
 ## Current Versus Planned
 
-The current application is a Node.js/Express app using EJS, MongoDB/Mongoose, Passport, and Joi. The target Next.js frontend, TypeScript migration, Redis/BullMQ workers, and AI/scraping pipeline are planned upgrades; they should be marked as implemented only after they exist in the repository.
+The existing application is a Node.js/Express app using EJS, MongoDB/Mongoose, Passport, and Joi. A separate Next.js + TypeScript frontend has been started in `apps/web`; only the About page hero and mission sections have been migrated, and it is not connected to the Express backend yet. Migrating the Express backend to TypeScript, adding Redis/BullMQ workers, and implementing the AI/scraping pipeline remain future work.

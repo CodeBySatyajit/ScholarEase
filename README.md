@@ -70,7 +70,7 @@ Matching results are sorted by deadline, with the nearest deadline shown first.
 | Frontend | HTML, CSS, JavaScript, Bootstrap |
 | News data | GNews API |
 
-The current application renders pages with EJS. **Next.js, TypeScript, Redis/BullMQ, and the scraper/AI worker are planned upgrades, not part of the current implementation.** See the [ScholarEase technology stack and upgrade guide](./docs/TECH_STACK.md) for the target architecture and incremental migration plan.
+The existing application is still served with EJS. A separate **Next.js + TypeScript frontend** is being introduced in [`apps/web`](./apps/web/README.md); its first migration slice is the About page hero and mission sections. The Express backend and remaining EJS pages are unchanged, and the new frontend is not connected to the backend yet. Redis/BullMQ, scraping, and AI workers remain future work. See the [ScholarEase technology stack and upgrade guide](./docs/TECH_STACK.md) for the target architecture and incremental migration plan.
 
 ## Project Structure
 
