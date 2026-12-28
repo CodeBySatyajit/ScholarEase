@@ -4,63 +4,374 @@
   padding: 2rem 0 4rem;
 }
 
-.hero {
-  padding: 4rem 1.5rem;
-  border-radius: 1rem;
+.hero,
+.impact,
+.callToAction {
+  border-radius: 0.9rem;
   background: linear-gradient(135deg, #667eea, #764ba2);
   color: #fff;
   text-align: center;
 }
 
-.eyebrow {
-  margin: 0 0 0.75rem;
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.hero {
+  margin-bottom: 3rem;
+  padding: 4rem 2rem;
+  box-shadow: 0 0.6rem 1.8rem rgb(0 0 0 / 10%);
 }
 
 .hero h1 {
-  margin: 0;
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  margin: 0 0 1rem;
+  font-size: clamp(2rem, 6vw, 3rem);
 }
 
-.subtitle {
-  max-width: 42rem;
-  margin: 1rem auto 0;
-  font-size: clamp(1rem, 2.5vw, 1.25rem);
+.hero p {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: clamp(1.05rem, 2.5vw, 1.3rem);
   line-height: 1.6;
 }
 
-.mission {
-  max-width: 54rem;
-  margin: 2rem auto 0;
+.contentGrid,
+.featuresGrid,
+.statsGrid,
+.valuesGrid {
+  display: grid;
+  gap: 2rem;
+}
+
+.contentGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  margin-bottom: 4rem;
+}
+
+.card,
+.featureCard,
+.valueCard {
   padding: 2rem;
   border-radius: 0.75rem;
   background: #fff;
-  box-shadow: 0 0.5rem 1.5rem rgb(37 35 58 / 8%);
+  box-shadow: 0 0.4rem 1.5rem rgb(0 0 0 / 8%);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
-.icon {
-  font-size: 2rem;
+.card:hover,
+.featureCard:hover,
+.valueCard:hover {
+  transform: translateY(-0.35rem);
+  box-shadow: 0 0.7rem 2rem rgb(102 126 234 / 18%);
 }
 
-.mission h2 {
-  margin: 0.75rem 0;
-  color: #596bd6;
+.card h2,
+.featureCard h3,
+.valueCard h3 {
+  color: #667eea;
 }
 
-.mission p {
-  color: #55536a;
+.card h2 {
+  margin: 0.75rem 0 1rem;
+  font-size: 1.8rem;
+}
+
+.card p,
+.featureCard p,
+.valueCard p,
+.developerInfo > p:not(.role),
+.partners > p {
+  color: #555;
   line-height: 1.75;
 }
 
-@media (max-width: 40rem) {
-  .hero {
-    padding: 3rem 1rem;
+.icon {
+  display: inline-block;
+  font-size: 2.5rem;
+}
+
+.section {
+  margin-bottom: 4rem;
+  text-align: center;
+}
+
+.sectionTitle {
+  margin: 0 0 2rem;
+  color: #302e3e;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.featuresGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.featureCard {
+  text-align: center;
+}
+
+.featureCard h3,
+.valueCard h3 {
+  margin: 0.75rem 0;
+  font-size: 1.3rem;
+}
+
+.impact {
+  margin-bottom: 4rem;
+  padding: 4rem 2rem;
+}
+
+.impact .sectionTitle {
+  color: #fff;
+}
+
+.statsGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.statCard {
+  padding: 1.75rem 1rem;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 0.75rem;
+  background: rgb(255 255 255 / 15%);
+  transition:
+    transform 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.statCard:hover {
+  transform: scale(1.04);
+  background: rgb(255 255 255 / 25%);
+}
+
+.statNumber {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 700;
+}
+
+.statLabel {
+  margin: 0;
+  color: rgb(255 255 255 / 90%);
+  font-size: 1.05rem;
+}
+
+.valuesGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.valueCard {
+  text-align: center;
+}
+
+.sectionIntro {
+  margin: -1rem auto 2rem;
+  color: #666;
+  font-size: 1.15rem;
+}
+
+.developerCard {
+  display: flex;
+  max-width: 56rem;
+  align-items: center;
+  gap: 3rem;
+  margin: 0 auto;
+  padding: 3rem;
+  border-radius: 0.9rem;
+  background: #fff;
+  box-shadow: 0 0.6rem 2rem rgb(0 0 0 / 10%);
+  text-align: left;
+}
+
+.developerImage {
+  flex: 0 0 auto;
+  border: 0.3rem solid #667eea;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0.5rem 1.8rem rgb(102 126 234 / 30%);
+  transition: transform 0.25s ease;
+}
+
+.developerImage:hover {
+  transform: scale(1.04);
+}
+
+.developerInfo {
+  min-width: 0;
+}
+
+.developerInfo h3 {
+  margin: 0 0 0.4rem;
+  color: #302e3e;
+  font-size: 1.8rem;
+}
+
+.role {
+  margin: 0 0 1rem;
+  color: #667eea;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.socialLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.socialLinks a {
+  padding: 0.65rem 1rem;
+  border-radius: 2rem;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.socialLinks a:hover {
+  transform: translateY(-0.2rem);
+}
+
+.partners {
+  margin-bottom: 4rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.partnersNote {
+  display: grid;
+  max-width: 38rem;
+  gap: 0.75rem;
+  margin: 2rem auto 0;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, rgb(102 126 234 / 12%), rgb(118 75 162 / 12%));
+  text-align: left;
+}
+
+.partnersNote p {
+  margin: 0;
+  color: #555;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.callToAction {
+  padding: 4rem 2rem;
+}
+
+.callToAction h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+}
+
+.callToAction > p {
+  margin: 0 0 2rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.ctaButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-block;
+  padding: 0.9rem 2rem;
+  border: 2px solid #fff;
+  border-radius: 0.5rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.primaryButton {
+  background: #fff;
+  color: #667eea;
+}
+
+.secondaryButton {
+  background: transparent;
+  color: #fff;
+}
+
+.primaryButton:hover,
+.secondaryButton:hover {
+  transform: scale(1.04);
+}
+
+.secondaryButton:hover {
+  background: #fff;
+  color: #667eea;
+}
+
+@media (max-width: 48rem) {
+  .developerCard {
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 2rem;
+    text-align: center;
   }
 
-  .mission {
+  .socialLinks {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 30rem) {
+  .page {
+    width: min(100% - 1.25rem, 75rem);
+    padding-top: 1rem;
+  }
+
+  .hero,
+  .impact,
+  .callToAction {
+    padding: 2.5rem 1rem;
+  }
+
+  .card,
+  .featureCard,
+  .valueCard {
     padding: 1.5rem;
+  }
+
+  .developerCard {
+    padding: 1.5rem;
+  }
+
+  .developerImage {
+    width: 11rem;
+    height: 11rem;
+  }
+
+  .ctaButtons {
+    align-items: center;
+    flex-direction: column;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    width: min(100%, 19rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .featureCard,
+  .valueCard,
+  .statCard,
+  .developerImage,
+  .socialLinks a,
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
   }
 }
