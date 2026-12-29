@@ -17,9 +17,9 @@ const destinations = [
     number: "01",
     title: "Explore scholarships",
     description:
-      "Browse available opportunities and use the existing scholarship search and filters.",
-    href: `${legacySiteUrl}/scholarships`,
-    external: true,
+      "Browse real opportunities and filter them by education level, region, and more.",
+    href: "/scholarships",
+    external: false,
     linkText: "Browse scholarships",
   },
   {
@@ -58,16 +58,16 @@ export default function HomePage() {
             financial aid that fits your academic journey and goals.
           </p>
           <div className={styles.actions}>
-            <a className={styles.primaryButton} href={`${legacySiteUrl}/scholarships`}>
+            <Link className={styles.primaryButton} href="/scholarships">
               Explore scholarships <span aria-hidden="true">→</span>
-            </a>
+            </Link>
             <Link className={styles.secondaryButton} href="/about">
               Learn about ScholarEase
             </Link>
           </div>
           <p className={styles.note}>
-            Scholarship search and applications continue on the existing
-            ScholarEase site.
+            Listings and filters are available here. Sign-in, saved items, and
+            personalized recommendations remain on the existing site.
           </p>
         </div>
         <aside className={styles.heroCard} aria-label="Scholarship search overview">
@@ -80,9 +80,9 @@ export default function HomePage() {
             Explore opportunities, check eligibility details, and keep track
             of application deadlines.
           </p>
-          <a href={`${legacySiteUrl}/scholarships`}>
+          <Link href="/scholarships">
             Start exploring <span aria-hidden="true">↗</span>
-          </a>
+          </Link>
         </aside>
       </section>
 
