@@ -1,0 +1,214 @@
+.page {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  background: #f8f9fc;
+}
+
+.container {
+  max-width: 1120px;
+  min-height: calc(100vh - 4rem);
+  margin: 0 auto;
+  padding: 3.5rem 1.5rem;
+  border-radius: 24px;
+  background: radial-gradient(
+    130% 140% at 20% 20%,
+    #eef2ff 0%,
+    #fdf6ff 45%,
+    #f8fbff 100%
+  );
+}
+
+.header {
+  margin-bottom: 3rem;
+  text-align: center;
+}
+
+.eyebrow {
+  margin: 0 0 0.6rem;
+  color: #5b54d8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.header h1 {
+  margin: 0;
+  color: #0f172a;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.header > p:last-child {
+  margin: 0.75rem 0 0;
+  color: #475569;
+  font-size: 1.1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: 2.25rem;
+  border: 1px solid #eef0fb;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 20px 55px rgb(79 70 229 / 8%);
+}
+
+.cardIcon {
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border-radius: 14px;
+  color: #5b54d8;
+  background: #f0efff;
+  font-size: 1.35rem;
+}
+
+.card h2 {
+  margin: 1.25rem 0 0.8rem;
+  color: #20233a;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+
+.card > p {
+  color: #60667c;
+  line-height: 1.7;
+}
+
+.emailButton {
+  display: inline-flex;
+  min-height: 3.1rem;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  box-shadow: 0 12px 26px rgb(91 84 216 / 23%);
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.emailButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgb(91 84 216 / 30%);
+}
+
+.emailButton:focus-visible {
+  outline: 3px solid #948cf8;
+  outline-offset: 3px;
+}
+
+.card .clientNote {
+  margin: 1rem 0 0;
+  color: #73788d;
+  font-size: 0.85rem;
+}
+
+.details {
+  display: grid;
+  gap: 1.4rem;
+  margin: 1.5rem 0;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  gap: 0.9rem;
+}
+
+.detailIcon {
+  color: #6258df;
+  font-size: 1.45rem;
+  text-align: center;
+}
+
+.detail dt {
+  margin-bottom: 0.35rem;
+  color: #252841;
+  font-weight: 700;
+}
+
+.detail dd {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  color: #60667c;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.detail dd a {
+  width: fit-content;
+  color: #554ed1;
+  text-decoration: none;
+}
+
+.detail dd a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.response {
+  padding: 1.25rem;
+  border: 1px solid #e4e3fb;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #f3f2ff, #faf6ff);
+}
+
+.response h3 {
+  margin: 0 0 0.6rem;
+  color: #514bbd;
+  font-size: 1rem;
+}
+
+.response p {
+  margin: 0.35rem 0 0;
+  color: #5e6379;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 800px) {
+  .page {
+    padding: 0;
+  }
+
+  .container {
+    min-height: 100vh;
+    padding: 3rem 1rem;
+    border-radius: 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emailButton {
+    transition: none;
+  }
+
+  .emailButton:hover {
+    transform: none;
+  }
+}

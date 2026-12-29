@@ -1,0 +1,272 @@
+.page {
+  min-height: 100vh;
+  padding: 2rem;
+  color: #20233a;
+  background:
+    radial-gradient(ellipse at 12% 8%, rgb(114 105 255 / 12%), transparent 32rem),
+    #f8f9fc;
+}
+
+.hero {
+  display: grid;
+  max-width: 1160px;
+  min-height: 520px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  align-items: center;
+  gap: 4rem;
+  margin: 0 auto;
+  padding: 4rem 1rem 5rem;
+}
+
+.heroContent {
+  max-width: 680px;
+}
+
+.eyebrow {
+  margin: 0 0 1rem;
+  color: #5b54d8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  margin: 0;
+  color: #171a32;
+  font-size: clamp(2.6rem, 6vw, 4.65rem);
+  font-weight: 750;
+  letter-spacing: -0.065em;
+  line-height: 1.06;
+}
+
+.hero h1 span {
+  color: #6258df;
+}
+
+.intro {
+  max-width: 590px;
+  margin: 1.5rem 0 0;
+  color: #596078;
+  font-size: 1.12rem;
+  line-height: 1.75;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.2rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.primaryButton {
+  color: #fff;
+  background: #5b54d8;
+  box-shadow: 0 10px 24px rgb(91 84 216 / 22%);
+}
+
+.primaryButton:hover {
+  transform: translateY(-2px);
+  background: #4942c5;
+  box-shadow: 0 14px 28px rgb(91 84 216 / 28%);
+}
+
+.secondaryButton {
+  border-color: #dedff0;
+  color: #30334c;
+  background: rgb(255 255 255 / 75%);
+}
+
+.secondaryButton:hover {
+  background: #fff;
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible,
+.heroCard a:focus-visible,
+.destinationCard a:focus-visible {
+  outline: 3px solid #948cf8;
+  outline-offset: 3px;
+}
+
+.note {
+  margin: 1.1rem 0 0;
+  color: #73788d;
+  font-size: 0.85rem;
+}
+
+.heroCard {
+  position: relative;
+  overflow: hidden;
+  padding: 2.2rem;
+  border: 1px solid rgb(255 255 255 / 85%);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 100% 0%, rgb(215 211 255 / 75%), transparent 17rem),
+    linear-gradient(145deg, #fff 5%, #f2f1ff 100%);
+  box-shadow: 0 28px 70px rgb(40 36 100 / 12%);
+}
+
+.cardIcon {
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 17px;
+  color: #fff;
+  background: linear-gradient(145deg, #7770ef, #4e47c5);
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  box-shadow: 0 10px 22px rgb(91 84 216 / 25%);
+}
+
+.cardEyebrow {
+  margin: 2rem 0 0.7rem;
+  color: #6b67a5;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.heroCard h2 {
+  margin: 0;
+  color: #22243d;
+  font-size: 1.65rem;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+}
+
+.heroCard > p:not(.cardEyebrow) {
+  margin: 1rem 0 1.5rem;
+  color: #656a80;
+  line-height: 1.65;
+}
+
+.heroCard a,
+.destinationCard a {
+  color: #554ed1;
+  font-size: 0.93rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.heroCard a:hover,
+.destinationCard a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.destinations {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 2.2rem 1rem 4rem;
+}
+
+.sectionHeader {
+  max-width: 650px;
+  margin-bottom: 2rem;
+}
+
+.sectionHeader h2 {
+  margin: 0;
+  color: #20233a;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  letter-spacing: -0.045em;
+}
+
+.sectionHeader > p:last-child {
+  margin: 0.8rem 0 0;
+  color: #656a80;
+  line-height: 1.65;
+}
+
+.destinationGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.destinationCard {
+  padding: 1.6rem;
+  border: 1px solid #eaebf3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(35 37 70 / 5%);
+}
+
+.number {
+  color: #7771dc;
+  font-size: 0.78rem;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+
+.destinationCard h3 {
+  margin: 1.2rem 0 0.55rem;
+  color: #252841;
+  font-size: 1.15rem;
+}
+
+.destinationCard p {
+  min-height: 4.8rem;
+  margin: 0 0 1.25rem;
+  color: #686d82;
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 800px) {
+  .page {
+    padding: 1rem;
+  }
+
+  .hero {
+    min-height: initial;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: 4rem 0 3rem;
+  }
+
+  .heroCard {
+    max-width: 540px;
+  }
+
+  .destinationGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .destinationCard p {
+    min-height: initial;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
+  }
+
+  .primaryButton:hover {
+    transform: none;
+  }
+}

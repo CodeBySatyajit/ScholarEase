@@ -13,12 +13,13 @@ npm run dev
 
 Open [http://localhost:3001](http://localhost:3001). The existing Express application uses port `3000`.
 
-## First migration slice
+## Migrated pages
 
-- `/` redirects to `/about`.
+- `/` provides a static landing page; scholarship search and student stories still link to the Express app.
 - `/about` includes the sections and content from the existing EJS About page.
 - `/faq` includes the questions and answers from the existing EJS FAQ page.
-- Other EJS pages have not been migrated yet.
+- `/contact` includes the existing contact details and uses email links; there is no message-submission API yet.
+- Scholarship browsing, reviews, authentication, and dashboards remain on the existing Express app.
 - This frontend does not call the Express backend yet.
 - In development, the About page's signup and scholarship links point to the Express app on port `3000`. Set `NEXT_PUBLIC_LEGACY_SITE_URL` at build time if the legacy app uses a different origin.
 
