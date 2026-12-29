@@ -1,0 +1,148 @@
+.page {
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  background: #f8f9fc;
+}
+
+.container {
+  max-width: 900px;
+  min-height: calc(100vh - 4rem);
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem;
+  border-radius: 24px;
+  background: radial-gradient(
+    130% 140% at 20% 20%,
+    #eef2ff 0%,
+    #fdf6ff 45%,
+    #f8fbff 100%
+  );
+}
+
+.header {
+  margin-bottom: 3.5rem;
+  text-align: center;
+}
+
+.header h1 {
+  margin: 0 0 0.75rem;
+  color: #0f172a;
+  font-size: clamp(1.8rem, 5vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.header p {
+  margin: 0;
+  color: #475569;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.item {
+  position: relative;
+  margin-bottom: 1.2rem;
+  overflow: hidden;
+  border: 1.5px solid #eef0fb;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(3 2 19 / 6%);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.item:hover {
+  transform: translateY(-3px);
+  border-color: #dfe3eb;
+  box-shadow: 0 16px 45px rgb(3 2 19 / 12%);
+}
+
+.question {
+  display: flex;
+  min-height: 4.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem 1.75rem;
+  color: #0f172a;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.question::after {
+  flex-shrink: 0;
+  color: #7c3aed;
+  content: "▼";
+  font-size: 0.85rem;
+  transition: transform 0.3s ease;
+}
+
+.item[open] .question::after {
+  transform: rotate(180deg);
+}
+
+.question:focus-visible {
+  outline: 3px solid #7c3aed;
+  outline-offset: -4px;
+}
+
+.answer {
+  padding: 0 1.75rem;
+  border-top: 1.5px solid #eef0fb;
+  background: linear-gradient(
+    135deg,
+    rgb(79 70 229 / 4%),
+    rgb(124 58 237 / 2%)
+  );
+  color: #475569;
+}
+
+.answer p {
+  margin: 0;
+  padding: 1.2rem 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 0;
+  }
+
+  .container {
+    min-height: 100vh;
+    padding: 3rem 1rem;
+    border-radius: 0;
+  }
+
+  .header {
+    margin-bottom: 2.5rem;
+  }
+
+  .question {
+    padding: 1.25rem;
+  }
+
+  .answer {
+    padding: 0 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item,
+  .question::after {
+    transition: none;
+  }
+
+  .item:hover {
+    transform: none;
+  }
+}
