@@ -43,8 +43,26 @@ export default function SaveScholarshipButton({
 
   return (
     <div className={styles.wrap}>
-      <button type="button" onClick={toggleSaved} disabled={saving}>
-        {saving ? "Saving..." : saved ? "Remove saved" : "Save scholarship"}
+      <button
+        type="button"
+        className={saved ? styles.bookmarked : undefined}
+        onClick={toggleSaved}
+        disabled={saving}
+        aria-label={
+          saving
+            ? "Saving scholarship"
+            : saved
+              ? `Remove ${title} from saved scholarships`
+              : `Save ${title}`
+        }
+        title={saved ? "Remove from saved" : "Save scholarship"}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3.75h12a1.25 1.25 0 0 1 1.25 1.25v16L12 16l-7.25 5V5A1.25 1.25 0 0 1 6 3.75Z" />
+        </svg>
+        <span className={styles.srOnly}>
+          {saving ? "Saving..." : saved ? "Remove saved" : "Save scholarship"}
+        </span>
       </button>
       {error && (
         <p role="status">

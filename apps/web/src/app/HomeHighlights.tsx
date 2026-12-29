@@ -1,9 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { apiRequest } from "@/lib/api";
-import type { ScholarshipRecord } from "@/lib/student";
+import ScholarshipCard, {
+  type Scholarship,
+} from "./scholarships/ScholarshipCard";
 import styles from "./HomeHighlights.module.css";
 
 interface Review {
@@ -19,6 +22,7 @@ interface NewsArticle {
   title: string;
   description: string;
   url: string;
+  image?: string;
   source: string;
   publishedAt: string;
 }
@@ -45,7 +49,7 @@ function safeUrl(value: string) {
 }
 
 export default function HomeHighlights() {
-  const [scholarships, setScholarships] = useState<ScholarshipRecord[]>([]);
+  const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [articles, setArticles] = useState<NewsArticle[]>([]);
   const [scholarshipsError, setScholarshipsError] = useState("");
@@ -53,7 +57,7 @@ export default function HomeHighlights() {
 
   useEffect(() => {
     let active = true;
-    apiRequest<{ scholarships: ScholarshipRecord[]; reviews: Review[] }>("home")
+    apiRequest<{ scholarships: Scholarship[]; reviews: Review[] }>("home")
       .then((response) => {
         if (!active) return;
         setScholarships(response.scholarships);
@@ -86,103 +90,155 @@ export default function HomeHighlights() {
   }, []);
 
   return (
-    <div className={styles.highlights}>
-      <section className={styles.section} aria-labelledby="trending-title">
-        <div className={styles.heading}>
-          <div>
-            <p className={styles.eyebrow}>Explore opportunities</p>
-            <h2 id="trending-title">Trending scholarships</h2>
-            <p>Recently updated opportunities from the scholarship catalog.</p>
-          </div>
-          <Link href="/scholarships">Browse all</Link>
-        </div>
+    <>
+      <section
+        className={styles.trendingSection}
+        id="trending-scholarships"
+        aria-labelledby="trending-title"
+      >
+        <header className={styles.sectionHeader}>
+          <h2 id="trending-title">Trending Scholarships</h2>
+          <p>Most popular scholarships applied by students this month</p>
+        </header>
         {scholarshipsError ? (
-          <p className={styles.notice} role="status">{scholarshipsError}</p>
+          <p className={styles.status} role="status">{scholarshipsError}</p>
         ) : scholarships.length ? (
-          <div className={styles.grid}>
-            {scholarships.map((item) => (
-              <article className={styles.card} key={item._id}>
-                <span className={styles.type}>{item.type}</span>
-                <h3>{item.title}</h3>
-                <p className={styles.amount}>
-                  ₹{Number(item.Amount).toLocaleString("en-IN")}
-                </p>
-                <p className={styles.deadline}>
-                  Deadline: {formatDate(item.Deadline)}
-                </p>
-                <Link href="/scholarships">View details</Link>
-              </article>
+          <div className={styles.scholarshipCarousel}>
+            {scholarships.map((scholarship) => (
+              <ScholarshipCard
+                key={scholarship._id}
+                scholarship={scholarship}
+                variant="home"
+                showSave={false}
+              />
             ))}
           </div>
         ) : (
-          <p className={styles.notice}>Loading scholarship highlights...</p>
+          <p className={styles.status}>Loading trending scholarships...</p>
         )}
       </section>
 
-      <section className={styles.news} aria-labelledby="news-title">
-        <div className={styles.heading}>
-          <div>
-            <p className={styles.eyebrow}>Stay informed</p>
-            <h2 id="news-title">Latest news and updates</h2>
-            <p>Scholarship announcements and education news.</p>
-          </div>
+      <section className={styles.newsSection} aria-labelledby="news-title">
+        <div className={styles.newsContent}>
+          <h2 id="news-title">Latest News &amp; Updates</h2>
+          <p>
+            Stay informed about the latest scholarship announcements,
+            deadlines, and education news
+          </p>
+          {newsError ? (
+            <p className={styles.status} role="status">{newsError}</p>
+          ) : articles.length ? (
+            <div className={styles.newsCarousel}>
+              {articles.map((article) => {
+                const href = safeUrl(article.url);
+                const image = article.image ? safeUrl(article.image) : undefined;
+                return (
+                  <article className={styles.newsCard} key={article.url}>
+                    <div className={styles.newsImageFrame}>
+                      {image ? (
+                        <Image
+                          className={styles.newsImage}
+                          src={image}
+                          alt=""
+                          fill
+                          sizes="(max-width: 700px) 85vw, 320px"
+                          unoptimized
+                        />
+                      ) : (
+                        <span className={styles.imagePlaceholder} aria-hidden="true">
+                          ScholarEase News
+                        </span>
+                      )}
+                      <span className={styles.latestBadge}>Latest</span>
+                    </div>
+                    <div className={styles.newsInfo}>
+                      <h3>{article.title}</h3>
+                      <p className={styles.newsDescription}>
+                        {article.description || "Read the full article for more details."}
+                      </p>
+                      <p className={styles.newsSource}>
+                        <strong>Source:</strong> {article.source}
+                      </p>
+                      <p className={styles.newsDate}>
+                        Date: {formatDate(article.publishedAt)}
+                      </p>
+                      {href && (
+                        <a
+                          className={styles.readMore}
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Read More
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <p className={styles.status}>Loading latest news and updates...</p>
+          )}
         </div>
-        {newsError ? (
-          <p className={styles.notice} role="status">{newsError}</p>
-        ) : articles.length ? (
-          <div className={styles.grid}>
-            {articles.map((article) => {
-              const href = safeUrl(article.url);
-              return (
-                <article className={styles.newsCard} key={article.url}>
-                  <p className={styles.newsMeta}>
-                    {article.source} · {formatDate(article.publishedAt)}
-                  </p>
-                  <h3>{article.title}</h3>
-                  <p>{article.description}</p>
-                  {href && (
-                    <a href={href} target="_blank" rel="noopener noreferrer">
-                      Read article <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        ) : !newsError ? (
-          <p className={styles.notice}>Loading education news...</p>
-        ) : null}
       </section>
 
-      <section className={styles.section} aria-labelledby="stories-title">
-        <div className={styles.heading}>
-          <div>
-            <p className={styles.eyebrow}>Community feedback</p>
-            <h2 id="stories-title">Student success stories</h2>
-            <p>Experiences shared by students in the ScholarEase community.</p>
-          </div>
-          <Link href="/reviews">Read all stories</Link>
-        </div>
+      <section className={styles.successSection} aria-labelledby="success-title">
+        <header className={styles.successHeader}>
+          <p className={styles.successTag}>✔ Success Stories</p>
+          <h2 id="success-title">Students Who Secured Scholarships</h2>
+          <p>
+            Real stories from students whose lives were transformed by
+            scholarships
+          </p>
+        </header>
         {scholarshipsError ? (
-          <p className={styles.notice} role="status">{scholarshipsError}</p>
+          <p className={styles.status} role="status">{scholarshipsError}</p>
         ) : reviews.length ? (
-          <div className={styles.grid}>
+          <div className={styles.successGrid}>
             {reviews.map((review) => (
-              <article className={styles.newsCard} key={review._id}>
-                <p className={styles.newsMeta}>
-                  {review.Name || "Student"} · {review.scholarship}
-                </p>
-                <h3>
-                  ₹{Number(review.Amount || 0).toLocaleString("en-IN")} received
-                </h3>
-                <p>{review.About}</p>
+              <article className={styles.successCard} key={review._id}>
+                <header className={styles.reviewHeader}>
+                  <div className={styles.reviewerInfo}>
+                    <span className={styles.reviewerAvatar} aria-hidden="true">
+                      {review.Name?.charAt(0).toUpperCase() || "?"}
+                    </span>
+                    <div className={styles.reviewerDetails}>
+                      <h3>{review.Name || "Anonymous"}</h3>
+                      <p>{review.scholarship}</p>
+                    </div>
+                  </div>
+                  <div className={styles.reviewAmount}>
+                    <span>Amount</span>
+                    <strong>
+                      ₹{Number(review.Amount || 0).toLocaleString("en-IN")}
+                    </strong>
+                  </div>
+                </header>
+                <div className={styles.reviewBody}>
+                  <p className={styles.reviewSummary}>
+                    <strong>{review.About || "No summary provided"}</strong>
+                  </p>
+                  <p className={styles.reviewText}>
+                    {review.Discription || "No description provided"}
+                  </p>
+                </div>
+                <footer className={styles.reviewFooter}>Recently shared</footer>
               </article>
             ))}
           </div>
         ) : (
-          <p className={styles.notice}>No student stories have been shared yet.</p>
+          <p className={styles.status}>
+            No reviews yet. Be the first to share your experience!
+          </p>
         )}
+        <div className={styles.shareBox}>
+          <p>Want to share your success story?</p>
+          <Link className={styles.shareButton} href="/reviews">
+            Submit Your Story
+          </Link>
+        </div>
       </section>
-    </div>
+    </>
   );
 }

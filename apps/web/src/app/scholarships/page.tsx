@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import SaveScholarshipButton from "@/components/SaveScholarshipButton";
+import ScholarshipCard, { type Scholarship } from "./ScholarshipCard";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -21,26 +21,6 @@ const filterKeys = [
 
 type FilterKey = (typeof filterKeys)[number];
 type SearchParams = Record<string, string | string[] | undefined>;
-
-interface Scholarship {
-  _id: string;
-  title: string;
-  type: string;
-  Amount: number;
-  About: string;
-  Eligibility: string;
-  Deadline: string;
-  Benefits: string;
-  Region: string;
-  Documents: string;
-  ApplyLink: string;
-  Gender?: string;
-  Category?: string;
-  CourseCategory?: string;
-  State?: string;
-  Education?: string;
-  Note?: string;
-}
 
 const educationLevels = [
   "Class 1",
@@ -121,10 +101,13 @@ const categories = [
 const courseCategories = [
   "Engineering",
   "Medical",
-  "Management",
   "Arts",
-  "Science",
   "Commerce",
+  "Science",
+  "Law",
+  "Management",
+  "IT",
+  "Agriculture",
   "Other",
   "All",
 ];
@@ -172,34 +155,6 @@ function isScholarshipResponse(
   );
 }
 
-function formatAmount(amount: number) {
-  return `₹${amount.toLocaleString("en-IN")}`;
-}
-
-function formatDeadline(deadline: string) {
-  const date = new Date(deadline);
-  if (Number.isNaN(date.getTime())) {
-    return "Not specified";
-  }
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
-
-function getApplicationUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" || url.protocol === "http:"
-      ? url.toString()
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 async function loadScholarships(filters: Partial<Record<FilterKey, string>>) {
   const apiOrigin =
     process.env.SCHOLAREASE_API_URL ??
@@ -232,75 +187,6 @@ async function loadScholarships(filters: Partial<Record<FilterKey, string>>) {
   return payload.scholarships;
 }
 
-function ScholarshipCard({ scholarship }: { scholarship: Scholarship }) {
-  const applyUrl = getApplicationUrl(scholarship.ApplyLink);
-
-  return (
-    <details className={styles.card}>
-      <summary className={styles.cardSummary}>
-        <div>
-          <span className={styles.type}>{scholarship.type}</span>
-          <h2>{scholarship.title}</h2>
-        </div>
-        <span className={styles.expand} aria-hidden="true">
-          +
-        </span>
-      </summary>
-      <div className={styles.cardDetails}>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Scholarship amount</dt>
-            <dd>{formatAmount(scholarship.Amount)}</dd>
-          </div>
-          <div>
-            <dt>Application deadline</dt>
-            <dd>{formatDeadline(scholarship.Deadline)}</dd>
-          </div>
-          <div>
-            <dt>Region</dt>
-            <dd>{scholarship.Region || "Not specified"}</dd>
-          </div>
-          <div>
-            <dt>Education</dt>
-            <dd>{scholarship.Education || "Not specified"}</dd>
-          </div>
-        </dl>
-        <p className={styles.about}>{scholarship.About}</p>
-        <h3>Eligibility</h3>
-        <p>{scholarship.Eligibility}</p>
-        <h3>Benefits</h3>
-        <p>{scholarship.Benefits}</p>
-        <h3>Required documents</h3>
-        <p>{scholarship.Documents}</p>
-        {scholarship.Note && (
-          <>
-            <h3>Additional note</h3>
-            <p>{scholarship.Note}</p>
-          </>
-        )}
-        {applyUrl ? (
-          <a
-            className={styles.applyButton}
-            href={applyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Visit application site <span aria-hidden="true">↗</span>
-          </a>
-        ) : (
-          <p className={styles.unavailable}>
-            An application link is not available for this scholarship.
-          </p>
-        )}
-        <SaveScholarshipButton
-          scholarshipId={scholarship._id}
-          title={scholarship.title}
-        />
-      </div>
-    </details>
-  );
-}
-
 export default async function ScholarshipsPage({
   searchParams,
 }: PageProps<"/scholarships">) {
@@ -317,30 +203,17 @@ export default async function ScholarshipsPage({
 
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>Find your next opportunity</p>
-        <h1>Browse scholarships</h1>
-        <p>Search opportunities and narrow them down to match your needs.</p>
-      </header>
-
+      <h1 className={styles.visuallyHidden}>Browse scholarships</h1>
       <div className={styles.layout}>
         <aside className={styles.filterPanel} aria-labelledby="filter-title">
-          <h2 id="filter-title">Filter scholarships</h2>
+          <h2 id="filter-title">Filter</h2>
           <form action="/scholarships" method="get">
-            <label className={styles.filterField}>
-              <span>Search</span>
-              <input
-                type="search"
-                name="keyword"
-                defaultValue={filters.keyword}
-                placeholder="Title, eligibility, or keyword"
-              />
-            </label>
+            <input type="hidden" name="keyword" value={filters.keyword ?? ""} />
 
             <label className={styles.filterField}>
               <span>Education level</span>
               <select name="classLevel" defaultValue={filters.classLevel ?? ""}>
-                <option value="">All levels</option>
+                <option value="">All</option>
                 {educationLevels.map((level) => (
                   <option key={level} value={level}>
                     {level}
@@ -352,10 +225,10 @@ export default async function ScholarshipsPage({
             <label className={styles.filterField}>
               <span>Scholarship type</span>
               <select name="type" defaultValue={filters.type ?? ""}>
-                <option value="">All types</option>
-                <option value="government">Government</option>
-                <option value="private">Private</option>
-                <option value="other">Other</option>
+                <option value="">All</option>
+                <option value="Government">Government</option>
+                <option value="Private">Private</option>
+                <option value="Other">Other</option>
               </select>
             </label>
 
@@ -363,15 +236,15 @@ export default async function ScholarshipsPage({
               <span>Gender</span>
               <select name="gender" defaultValue={filters.gender ?? ""}>
                 <option value="">All</option>
-                <option value="female">Female</option>
-                <option value="both">All genders</option>
+                <option value="Female">Female</option>
+                <option value="Both">General</option>
               </select>
             </label>
 
             <label className={styles.filterField}>
               <span>State</span>
               <select name="state" defaultValue={filters.state ?? ""}>
-                <option value="">All states and territories</option>
+                <option value="">All</option>
                 {states.map((state) => (
                   <option key={state} value={state}>
                     {state}
@@ -383,7 +256,7 @@ export default async function ScholarshipsPage({
             <label className={styles.filterField}>
               <span>Category</span>
               <select name="category" defaultValue={filters.category ?? ""}>
-                <option value="">All categories</option>
+                <option value="">All</option>
                 {categories.map((category) => (
                   <option key={category} value={category}>
                     {category}
@@ -398,7 +271,7 @@ export default async function ScholarshipsPage({
                 name="courseCategory"
                 defaultValue={filters.courseCategory ?? ""}
               >
-                <option value="">All courses</option>
+                <option value="">All</option>
                 {courseCategories.map((course) => (
                   <option key={course} value={course}>
                     {course}
@@ -408,26 +281,18 @@ export default async function ScholarshipsPage({
             </label>
 
             <button className={styles.filterButton} type="submit">
-              Apply filters
+              Apply Filters
             </button>
             <Link className={styles.clearButton} href="/scholarships">
-              Clear filters
+              Clear Filters
             </Link>
           </form>
         </aside>
 
         <section className={styles.results} aria-labelledby="results-title">
-          <div className={styles.resultsHeader}>
-            <div>
-              <h2 id="results-title">Scholarship opportunities</h2>
-              {!loadError && (
-                <p>
-                  {scholarships.length}{" "}
-                  {scholarships.length === 1 ? "opportunity" : "opportunities"}
-                </p>
-              )}
-            </div>
-          </div>
+          <h2 className={styles.visuallyHidden} id="results-title">
+            Scholarship opportunities
+          </h2>
 
           {loadError ? (
             <div className={styles.message} role="alert">

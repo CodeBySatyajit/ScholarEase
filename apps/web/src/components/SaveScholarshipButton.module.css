@@ -1,19 +1,37 @@
 .wrap {
-  display: grid;
-  justify-items: start;
-  gap: 0.4rem;
-  margin-top: 0.65rem;
+  display: inline-flex;
+  align-items: center;
 }
 
 .wrap button {
-  padding: 0;
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem;
   border: 0;
-  color: #514bbd;
+  border-radius: 8px;
+  color: #6b7280;
   background: transparent;
   font: inherit;
-  font-size: 0.88rem;
-  font-weight: 700;
   cursor: pointer;
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.wrap button svg {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: transparent;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.wrap button:hover:not(:disabled) {
+  transform: scale(1.1);
+  color: #4f46e5;
 }
 
 .wrap button:disabled {
@@ -22,8 +40,17 @@
 }
 
 .wrap button:focus-visible {
-  outline: 3px solid #938df5;
+  outline: 3px solid #8b5cf6;
   outline-offset: 3px;
+}
+
+.wrap button.bookmarked {
+  color: #4f46e5;
+}
+
+.wrap button.bookmarked svg {
+  fill: #4f46e5;
+  stroke: #4f46e5;
 }
 
 .wrap p {
@@ -45,4 +72,14 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   clip-path: inset(50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrap button {
+    transition: none;
+  }
+
+  .wrap button:hover {
+    transform: none;
+  }
 }

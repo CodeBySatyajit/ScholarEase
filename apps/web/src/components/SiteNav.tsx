@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { apiRequest, type SessionData } from "@/lib/api";
@@ -57,39 +58,61 @@ export default function SiteNav() {
   return (
     <header className={styles.header}>
       <Link className={styles.brand} href="/" aria-label="ScholarEase home">
-        <span aria-hidden="true">SE</span>
-        ScholarEase
+        <Image src="/Assets/logo.jpg" alt="" width={44} height={44} />
+        <span>ScholarEase</span>
       </Link>
       <nav className={styles.nav} aria-label="Main navigation">
-        <Link href="/scholarships">Scholarships</Link>
-        <Link href="/reviews">Stories</Link>
-        <Link href="/about">About</Link>
-        <Link href="/faq">FAQ</Link>
+        <Link href="/">Home</Link>
+        <Link href="/scholarships">Scholarship</Link>
         <Link href="/contact">Contact</Link>
+        <Link href="/faq">FAQ</Link>
+        <Link href="/about">About</Link>
+        <form className={styles.search} action="/scholarships" method="get">
+          <label className={styles.visuallyHidden} htmlFor="nav-scholarship-search">
+            Search scholarships
+          </label>
+          <span aria-hidden="true">⌕</span>
+          <input
+            id="nav-scholarship-search"
+            type="search"
+            name="keyword"
+            placeholder="Search scholarships..."
+          />
+        </form>
         {session?.user ? (
           <>
-            <Link href="/dashboard">Dashboard</Link>
-            <Link href="/saved-scholarships">Saved</Link>
-            <button type="button" onClick={logout} disabled={loggingOut}>
-              {loggingOut ? "Signing out..." : "Sign out"}
-            </button>
+            <div className={styles.account}>
+              <Link href="/dashboard">
+                {session.user.FirstName} {session.user.LastName}
+              </Link>
+              <Link href="/saved-scholarships">Saved</Link>
+              <button type="button" onClick={logout} disabled={loggingOut}>
+                {loggingOut ? "Signing out..." : "Log out"}
+              </button>
+            </div>
           </>
         ) : session?.admin ? (
           <>
-            <Link href="/admin/dashboard">Admin</Link>
-            <button type="button" onClick={logout} disabled={loggingOut}>
-              {loggingOut ? "Signing out..." : "Sign out"}
-            </button>
+            <div className={styles.account}>
+              <span className={styles.adminName}>{session.admin.username}</span>
+              <Link href="/admin/dashboard">Dashboard</Link>
+              <button type="button" onClick={logout} disabled={loggingOut}>
+                {loggingOut ? "Signing out..." : "Log out"}
+              </button>
+            </div>
           </>
         ) : sessionError ? (
-          <Link href="/login">Sign in</Link>
+          <div className={styles.actions}>
+            <Link href="/login">Login</Link>
+            <Link href="/signup">Sign Up</Link>
+            <Link href="/admin/login">Admin</Link>
+          </div>
         ) : session ? (
-          <>
-            <Link href="/login">Sign in</Link>
-            <Link className={styles.signup} href="/signup">
-              Create account
-            </Link>
-          </>
+          <div className={styles.actions}>
+            <Link href="/login">Login</Link>
+            <Link href="/signup">Sign Up</Link>
+            <Link href="/admin/login">Admin</Link>
+          </div>
         ) : (
           <span className={styles.loading} aria-label="Loading account status" />
         )}
