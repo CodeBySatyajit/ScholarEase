@@ -1,0 +1,132 @@
+.header {
+  position: sticky;
+  z-index: 20;
+  top: 0;
+  display: flex;
+  min-height: 4.25rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.7rem clamp(1rem, 4vw, 3.5rem);
+  border-bottom: 1px solid #e8e9f2;
+  background: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.65rem;
+  color: #24263d;
+  font-size: 1.03rem;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.brand span {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 9px;
+  color: #fff;
+  background: #5b54d8;
+  font-size: 0.7rem;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(0.55rem, 1.7vw, 1.35rem);
+}
+
+.nav a,
+.nav button {
+  padding: 0;
+  border: 0;
+  color: #50556a;
+  background: transparent;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav a:hover,
+.nav button:hover {
+  color: #514bbd;
+}
+
+.nav .signup {
+  padding: 0.55rem 0.8rem;
+  border-radius: 8px;
+  color: #fff;
+  background: #5b54d8;
+}
+
+.loading {
+  width: 1.4rem;
+  height: 1.4rem;
+  border: 2px solid #e2e1f6;
+  border-top-color: #5b54d8;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.error {
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #f3d0d0;
+  border-radius: 8px;
+  color: #8d2929;
+  background: #fff6f6;
+  font-size: 0.8rem;
+}
+
+.nav a:focus-visible,
+.nav button:focus-visible,
+.brand:focus-visible {
+  outline: 3px solid #938df5;
+  outline-offset: 3px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    align-items: flex-start;
+  }
+
+  .nav {
+    gap: 0.65rem 1rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .header {
+    position: static;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .nav {
+    justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading {
+    animation: none;
+  }
+}

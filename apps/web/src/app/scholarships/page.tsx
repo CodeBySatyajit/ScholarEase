@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SaveScholarshipButton from "@/components/SaveScholarshipButton";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -291,6 +292,10 @@ function ScholarshipCard({ scholarship }: { scholarship: Scholarship }) {
             An application link is not available for this scholarship.
           </p>
         )}
+        <SaveScholarshipButton
+          scholarshipId={scholarship._id}
+          title={scholarship.title}
+        />
       </div>
     </details>
   );

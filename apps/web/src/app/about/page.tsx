@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import styles from "./page.module.css";
 
 const features = [
@@ -73,10 +74,6 @@ const coreValues = [
       "We empower students to take control of their educational journey and future.",
   },
 ];
-
-const legacySiteUrl =
-  process.env.NEXT_PUBLIC_LEGACY_SITE_URL ??
-  (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
 
 export default function AboutPage() {
   return (
@@ -257,15 +254,12 @@ export default function AboutPage() {
           ScholarEase
         </p>
         <div className={styles.ctaButtons}>
-          <a className={styles.primaryButton} href={`${legacySiteUrl}/signup`}>
+          <Link className={styles.primaryButton} href="/signup">
             Get Started
-          </a>
-          <a
-            className={styles.secondaryButton}
-            href={`${legacySiteUrl}/scholarships`}
-          >
+          </Link>
+          <Link className={styles.secondaryButton} href="/scholarships">
             Browse Scholarships
-          </a>
+          </Link>
         </div>
       </section>
     </main>

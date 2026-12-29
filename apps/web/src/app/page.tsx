@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HomeHighlights from "./HomeHighlights";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -7,10 +8,6 @@ export const metadata: Metadata = {
   description:
     "Discover scholarship opportunities for every stage of your education with ScholarEase.",
 };
-
-const legacySiteUrl =
-  process.env.NEXT_PUBLIC_LEGACY_SITE_URL ??
-  (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
 
 const destinations = [
   {
@@ -27,8 +24,8 @@ const destinations = [
     title: "Read student stories",
     description:
       "See experiences shared by students in the ScholarEase community.",
-    href: `${legacySiteUrl}/reviews`,
-    external: true,
+    href: "/reviews",
+    external: false,
     linkText: "View success stories",
   },
   {
@@ -63,6 +60,9 @@ export default function HomePage() {
             </Link>
             <Link className={styles.secondaryButton} href="/about">
               Learn about ScholarEase
+            </Link>
+            <Link className={styles.secondaryButton} href="/contact">
+              Contact us
             </Link>
           </div>
           <p className={styles.note}>
@@ -114,6 +114,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      <HomeHighlights />
     </main>
   );
 }

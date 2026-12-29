@@ -1,0 +1,48 @@
+.wrap {
+  display: grid;
+  justify-items: start;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.wrap button {
+  padding: 0;
+  border: 0;
+  color: #514bbd;
+  background: transparent;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.wrap button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.wrap button:focus-visible {
+  outline: 3px solid #938df5;
+  outline-offset: 3px;
+}
+
+.wrap p {
+  margin: 0;
+  color: #8d2929;
+  font-size: 0.78rem;
+}
+
+.wrap p a {
+  color: #514bbd;
+  font-weight: 700;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}

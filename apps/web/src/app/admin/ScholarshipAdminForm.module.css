@@ -1,0 +1,141 @@
+.page {
+  max-width: 1000px;
+  min-height: calc(100vh - 4.25rem);
+  margin: 0 auto;
+  padding: 3rem 1.5rem 5rem;
+  color: #24263d;
+}
+
+.header {
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.4rem;
+  color: #5b54d8;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.header h1 {
+  margin: 0;
+  color: #20233a;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  letter-spacing: -0.05em;
+}
+
+.header p:not(.eyebrow) {
+  margin: 0.6rem 0 0;
+  color: #6b7085;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.2rem, 3vw, 1.8rem);
+  border: 1px solid #e8e9f2;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(35 37 70 / 5%);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.4rem;
+  color: #40445b;
+  font-size: 0.87rem;
+  font-weight: 650;
+}
+
+.form input,
+.form select,
+.form textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #dfe1eb;
+  border-radius: 9px;
+  color: #282b42;
+  background: #fff;
+  font: inherit;
+}
+
+.form textarea {
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.form input:focus-visible,
+.form select:focus-visible,
+.form textarea:focus-visible {
+  outline: 3px solid rgb(91 84 216 / 25%);
+  border-color: #6a63de;
+}
+
+.textArea {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.actions button {
+  min-height: 2.9rem;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #5b54d8;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.actions button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.actions a,
+.error a {
+  color: #514bbd;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.error {
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  border: 1px solid #f1caca;
+  border-radius: 10px;
+  color: #8d2929;
+  background: #fff5f5;
+}
+
+.error p {
+  margin: 0 0 0.3rem;
+}
+
+.loading {
+  padding: 3rem;
+  color: #6b7085;
+  text-align: center;
+}
+
+@media (max-width: 650px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
