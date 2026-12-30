@@ -1,0 +1,423 @@
+.page {
+  position: relative;
+  isolation: isolate;
+}
+
+.studentPage {
+  display: grid;
+  min-height: calc(100svh - 4.25rem);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: #fff;
+}
+
+.visual {
+  position: relative;
+  display: flex;
+  min-height: 34rem;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: clamp(2rem, 5vw, 4rem);
+  color: #fff;
+  background-position: center;
+  background-size: cover;
+}
+
+.loginPage .visual {
+  background-image: url("/Assets/login.png");
+}
+
+.signupPage .visual {
+  background-image: url("/Assets/signup.png");
+}
+
+.visual::before {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(15 23 42 / 78%), rgb(15 23 42 / 5%) 82%),
+    linear-gradient(135deg, rgb(79 70 229 / 55%), rgb(124 58 237 / 45%));
+  content: "";
+}
+
+.visualText {
+  position: relative;
+  z-index: 1;
+  max-width: 32rem;
+}
+
+.visualText h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  line-height: 1.3;
+}
+
+.visualText p {
+  max-width: 28rem;
+  margin: 0;
+  color: #e2e8f0;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.panel {
+  display: flex;
+  width: min(100%, 430px);
+  flex-direction: column;
+  gap: 1.35rem;
+  padding: clamp(1.5rem, 4vw, 2.4rem);
+  border: 1px solid #eef1f7;
+  border-radius: 18px;
+  background: #fdfdfe;
+  box-shadow: 0 18px 38px rgb(16 24 40 / 12%);
+}
+
+.studentPanel {
+  align-self: center;
+  justify-self: center;
+  margin: 2rem;
+}
+
+.panelHeader {
+  text-align: center;
+}
+
+.mark {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  place-items: center;
+  margin: 0 auto 0.8rem;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899);
+  box-shadow: 0 10px 24px rgb(79 70 229 / 35%);
+}
+
+.mark svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.eyebrow {
+  margin: 0.7rem 0 0.45rem;
+  color: #5b54d8;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.panel h1 {
+  margin: 0;
+  color: #20233a;
+  font-size: clamp(1.5rem, 4vw, 1.8rem);
+  letter-spacing: -0.035em;
+}
+
+.intro {
+  margin: 0.5rem 0 0;
+  color: #64748b;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.form,
+.nameFields {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.nameFields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+
+.form label {
+  display: grid;
+  min-width: 0;
+  gap: 0.45rem;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+  color: #272a42;
+  background: #fff;
+  font: inherit;
+  font-size: 0.92rem;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.form input::placeholder {
+  color: #94a3b8;
+}
+
+.form input:focus-visible {
+  outline: none;
+  border-color: #7c3aed;
+  box-shadow: 0 0 0 4px rgb(124 58 237 / 15%);
+}
+
+.form button,
+.google {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  border-radius: 11px;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.form button {
+  margin-top: 0.25rem;
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed, #ec4899);
+  box-shadow: 0 12px 24px rgb(79 70 229 / 30%);
+}
+
+.form button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 28px rgb(79 70 229 / 40%);
+}
+
+.form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #f1caca;
+  border-radius: 9px;
+  color: #8d2929;
+  background: #fff5f5;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.8rem;
+}
+
+.divider::before,
+.divider::after {
+  height: 1px;
+  flex: 1;
+  background: #e2e8f0;
+  content: "";
+}
+
+.google {
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+}
+
+.google:hover {
+  transform: translateY(-1px);
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+}
+
+.googleIcon {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex: 0 0 auto;
+}
+
+.switch {
+  margin: 0;
+  color: #475569;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.switch a {
+  color: #4f46e5;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.switch a:hover {
+  text-decoration: underline;
+}
+
+.adminPage {
+  display: grid;
+  min-height: calc(100svh - 4.25rem);
+  place-items: center;
+  padding: 2rem 1rem;
+  background:
+    radial-gradient(circle at 12% 18%, rgb(255 255 255 / 18%), transparent 25rem),
+    linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.adminPanel {
+  width: min(100%, 500px);
+  padding: clamp(1.75rem, 6vw, 3rem);
+}
+
+.adminPanel .mark {
+  margin-bottom: 1rem;
+}
+
+.adminBadge {
+  width: fit-content;
+  margin: 0 auto 0.8rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  color: #514bbd;
+  background: #eef2ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.adminPanel .form {
+  gap: 1rem;
+}
+
+.adminPanel .form label {
+  gap: 0.5rem;
+}
+
+.adminPanel .form button {
+  margin-top: 0.3rem;
+}
+
+.adminPanel .switch {
+  margin-top: 0.1rem;
+}
+
+.form button:focus-visible,
+.google:focus-visible,
+.switch a:focus-visible {
+  outline: 3px solid #938df5;
+  outline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .studentPage {
+    grid-template-columns: 1fr;
+  }
+
+  .visual {
+    min-height: 17rem;
+    padding: 2rem;
+  }
+
+  .studentPanel {
+    width: min(500px, calc(100% - 3rem));
+    justify-self: center;
+    margin: -2.5rem 0 2rem;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@media (max-width: 480px) {
+  .visual {
+    min-height: 12rem;
+    padding: 1.5rem;
+  }
+
+  .visualText h2 {
+    margin-bottom: 0.55rem;
+    font-size: 1.4rem;
+  }
+
+  .visualText p {
+    font-size: 0.88rem;
+  }
+
+  .studentPanel {
+    width: calc(100% - 2rem);
+    gap: 1rem;
+    padding: 1.35rem;
+    border-radius: 16px;
+  }
+
+  .mark {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .panel h1 {
+    font-size: 1.5rem;
+  }
+
+  .intro {
+    font-size: 0.85rem;
+  }
+
+  .form,
+  .nameFields {
+    gap: 0.75rem;
+  }
+
+  .form input {
+    min-height: 2.8rem;
+    padding: 0.7rem 0.75rem;
+    font-size: 0.88rem;
+  }
+
+  .form button,
+  .google {
+    min-height: 2.8rem;
+    font-size: 0.9rem;
+  }
+
+  .adminPage {
+    padding: 1.25rem 1rem;
+  }
+
+  .adminPanel {
+    gap: 1.1rem;
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .nameFields {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form input,
+  .form button,
+  .google {
+    transition: none;
+  }
+
+  .form button:hover,
+  .google:hover {
+    transform: none;
+  }
+}

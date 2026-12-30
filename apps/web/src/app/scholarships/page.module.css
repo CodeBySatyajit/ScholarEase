@@ -1,0 +1,290 @@
+.page {
+  min-height: 100vh;
+  padding: 1rem 2rem 3rem;
+  color: #1e293b;
+  background: #fff;
+  font-family: "Montserrat", sans-serif;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.layout {
+  display: grid;
+  max-width: 1280px;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+  margin: 0 auto;
+}
+
+.filterPanel {
+  position: sticky;
+  top: 90px;
+  height: fit-content;
+  overflow: hidden;
+  padding: 2rem;
+  border: 1px solid #eef0f5;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff 0%, #f5f7fb 100%);
+  box-shadow: 0 12px 32px rgb(3 2 19 / 8%);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.filterPanel::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(circle at 20% 20%, rgb(102 126 234 / 12%), transparent 45%),
+    radial-gradient(circle at 80% 0%, rgb(118 75 162 / 12%), transparent 40%);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.filterPanel:hover {
+  transform: translateY(-2px);
+  border-color: #dfe3eb;
+  box-shadow: 0 16px 45px rgb(3 2 19 / 12%);
+}
+
+.filterPanel:hover::after {
+  opacity: 1;
+}
+
+.filterPanel h2 {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 1rem;
+  color: #0f172a;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.filterPanel form {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1rem;
+}
+
+.filterField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.filterField input,
+.filterField select {
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #e3e6ef;
+  border-radius: 12px;
+  color: #1e293b;
+  background: linear-gradient(145deg, #fff 0%, #f8f9fb 100%);
+  box-shadow: 0 4px 12px rgb(3 2 19 / 6%);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.92rem;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.filterField input:hover,
+.filterField select:hover {
+  transform: translateY(-1px);
+  border-color: #cbd0df;
+  box-shadow: 0 6px 16px rgb(3 2 19 / 10%);
+}
+
+.filterField input:focus-visible,
+.filterField select:focus-visible {
+  outline: 3px solid rgb(129 140 248 / 22%);
+  border-color: #818cf8;
+}
+
+.filterButton,
+.clearButton {
+  display: flex;
+  width: 100%;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.85rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 14px;
+  color: #f8fafc;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+  box-shadow: 0 14px 32px rgb(124 58 237 / 32%);
+  cursor: pointer;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  text-decoration: none;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
+}
+
+.filterButton:hover,
+.clearButton:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.05);
+  box-shadow: 0 18px 40px rgb(124 58 237 / 38%);
+}
+
+.clearButton {
+  margin-top: -0.4rem;
+  border-color: #e3e6ef;
+  color: #475569;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(3 2 19 / 5%);
+}
+
+.results {
+  min-width: 0;
+}
+
+.resultsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 1rem;
+}
+
+.resultsHeader h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.resultsHeader p {
+  margin: 0.35rem 0 0;
+  color: #64748b;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.cardList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  align-items: stretch;
+  justify-items: center;
+  gap: 1.3rem;
+  margin-top: 1rem;
+}
+
+.message {
+  padding: 2rem;
+  border: 1px solid #eef0f5;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff 0%, #f5f7fb 100%);
+  box-shadow: 0 12px 32px rgb(3 2 19 / 8%);
+  text-align: center;
+}
+
+.message h3 {
+  margin: 0 0 1rem;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.message p {
+  margin: 0 0 1.5rem;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.message a {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.6rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 14px;
+  color: #f8fafc;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+  box-shadow: 0 14px 32px rgb(124 58 237 / 32%);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.message a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgb(124 58 237 / 38%);
+}
+
+.filterButton:focus-visible,
+.clearButton:focus-visible,
+.message a:focus-visible {
+  outline: 3px solid #818cf8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 780px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filterPanel {
+    position: static;
+    top: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  .filterPanel,
+  .message {
+    padding: 1.2rem;
+  }
+
+  .cardList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filterPanel,
+  .filterPanel::after,
+  .filterField input,
+  .filterField select,
+  .filterButton,
+  .clearButton {
+    transition: none;
+  }
+
+  .filterPanel:hover,
+  .filterField input:hover,
+  .filterField select:hover,
+  .filterButton:hover,
+  .clearButton:hover,
+  .message a:hover {
+    transform: none;
+  }
+}

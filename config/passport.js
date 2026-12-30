@@ -1,8 +1,6 @@
 const passport = require('passport');
-const LocalStrategy = require('passport-local').Strategy;
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const User = require('../models/User');
-const bcrypt = require('bcrypt');
 
 // Serialize user to store in session
 passport.serializeUser((user, done) => {
@@ -18,38 +16,6 @@ passport.deserializeUser(async (id, done) => {
     done(err);
   }
 });
-
-// Local Strategy for email/password authentication
-passport.use('local', new LocalStrategy(
-  {
-    usernameField: 'Email',
-    passwordField: 'Password',
-    passReqToCallback: true
-  },
-  async (req, Email, Password, done) => {
-    try {
-      const user = await User.findOne({ Email });
-
-      if (!user) {
-        return done(null, false, { message: 'Invalid Email or Password' });
-      }
-
-      if (user.authMethod === 'google') {
-        return done(null, false, { message: 'This account is linked to Google. Please use Google login.' });
-      }
-
-      const isPasswordValid = await bcrypt.compare(Password, user.Password);
-
-      if (!isPasswordValid) {
-        return done(null, false, { message: 'Invalid Email or Password' });
-      }
-
-      return done(null, user);
-    } catch (err) {
-      return done(err);
-    }
-  }
-));
 
 // Google Strategy
 passport.use('google', new GoogleStrategy(
@@ -68,7 +34,9 @@ passport.use('google', new GoogleStrategy(
         return done(null, user);
       }
       // Check if email already exists (email authentication user)
-      const existingEmailUser = await User.findOne({ Email: profile.emails[0].value });
+      const existingEmailUser = await User.findOne({
+        email: profile.emails[0].value.trim().toLowerCase(),
+      });
 
       if (existingEmailUser) {
 

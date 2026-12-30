@@ -1,0 +1,377 @@
+.hero {
+  padding: 1.5rem;
+  background: radial-gradient(
+    130% 140% at 20% 20%,
+    #eef2ff 0%,
+    #fdf6ff 45%,
+    #f8fbff 100%
+  );
+}
+
+.heroCard {
+  position: relative;
+  display: flex;
+  max-width: 1250px;
+  align-items: center;
+  gap: 2.5rem;
+  overflow: hidden;
+  margin: -2rem auto 0;
+  padding: 2.2rem;
+  border: 1px solid #eef0fb;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow:
+    0 28px 68px rgb(79 70 229 / 8%),
+    0 12px 32px rgb(124 58 237 / 8%);
+}
+
+.heroCard::after {
+  position: absolute;
+  top: -40%;
+  right: 45%;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(79 70 229 / 14%), transparent 55%);
+  content: "";
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.heroContent,
+.imageFrame {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+}
+
+.heroContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+}
+
+.badge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  color: #4f46e5;
+  background: #eef2ff;
+  box-shadow: inset 0 0 0 1px #dfe4ff;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.badge span {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  box-shadow: 0 8px 18px rgb(79 70 229 / 35%);
+}
+
+.eyebrow {
+  margin: 0;
+  color: #1f2a44;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.heroTitle {
+  margin: 0;
+  color: #5c5c60;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+  text-align: start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.primaryButton {
+  color: #fff;
+  background: linear-gradient(135deg, #0f172a, #1f2937);
+  box-shadow: 0 12px 28px rgb(3 2 19 / 12%);
+}
+
+.primaryButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgb(3 2 19 / 20%);
+}
+
+.secondaryButton {
+  border-color: #d7d9e6;
+  color: #0f172a;
+  background: #fff;
+  box-shadow: none;
+}
+
+.secondaryButton:hover {
+  border-color: #7c3aed;
+  color: #7c3aed;
+}
+
+.metrics {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.metrics > div {
+  min-width: 0;
+}
+
+.metrics p {
+  margin: 0;
+}
+
+.metricBlue,
+.metricPurple,
+.metricGreen {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.metricBlue {
+  color: #215eed;
+}
+
+.metricPurple {
+  color: #7c3aed;
+}
+
+.metricGreen {
+  color: #16b31d;
+}
+
+.metricLabel {
+  color: #414651;
+  font-weight: 500;
+}
+
+.imageFrame {
+  padding: 1.1rem;
+  border: 1px solid #e8e8fb;
+  border-radius: 24px;
+  background: linear-gradient(
+    135deg,
+    rgb(79 70 229 / 8%),
+    rgb(236 72 153 / 8%)
+  );
+  box-shadow: 0 18px 45px rgb(0 0 0 / 6%);
+}
+
+.heroImage {
+  display: block;
+  width: 100%;
+  height: 460px;
+  border-radius: 18px;
+  object-fit: cover;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 8%);
+}
+
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible {
+  outline: 3px solid #818cf8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .heroCard {
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+
+  .heroContent {
+    gap: 1.2rem;
+  }
+
+  .heroImage {
+    height: 380px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    padding: 1.5rem 0;
+  }
+
+  .heroCard {
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: -2rem;
+    padding: 1.5rem;
+  }
+
+  .heroContent {
+    width: 100%;
+    align-items: center;
+    gap: 1.2rem;
+    text-align: center;
+  }
+
+  .badge {
+    justify-content: center;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .eyebrow {
+    font-size: 1rem;
+  }
+
+  .heroTitle {
+    font-size: 0.95rem;
+    text-align: center;
+  }
+
+  .actions {
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .metrics {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .metricBlue,
+  .metricPurple,
+  .metricGreen {
+    font-size: 1.6rem;
+  }
+
+  .metricLabel {
+    font-size: 0.9rem;
+  }
+
+  .imageFrame {
+    width: 100%;
+  }
+
+  .heroImage {
+    height: 300px;
+  }
+}
+
+@media (max-width: 480px) {
+  .heroCard {
+    padding: 0.8rem;
+  }
+
+  .heroContent {
+    gap: 0.8rem;
+  }
+
+  .badge {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .eyebrow {
+    font-size: 0.8rem;
+  }
+
+  .heroTitle {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    width: 100%;
+    padding: 0.5rem 0.6rem;
+    font-size: 0.8rem;
+  }
+
+  .metrics {
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .metrics > div {
+    width: 100%;
+    text-align: center;
+  }
+
+  .metricBlue,
+  .metricPurple,
+  .metricGreen {
+    font-size: 1.2rem;
+  }
+
+  .metricLabel {
+    font-size: 0.75rem;
+  }
+
+  .heroImage {
+    height: 180px;
+    border-radius: 12px;
+  }
+
+  .imageFrame {
+    padding: 0.8rem;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
+  }
+
+  .primaryButton:hover {
+    transform: none;
+  }
+}

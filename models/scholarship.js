@@ -1,5 +1,3 @@
-const e = require('connect-flash');
-const { link } = require('joi');
 const mongoose = require('mongoose');
 const Schema = mongoose.Schema;
 
