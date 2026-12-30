@@ -1,8 +1,6 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 const bcrypt = require("bcrypt");
-const { type } = require("node:os");
-const Review = require("./review.js");
 
 const registerSchema = new Schema({
   FirstName: {
@@ -35,7 +33,7 @@ const registerSchema = new Schema({
     trim: true,
   },
 
-  // Kept for compatibility with the rest of the codebase (views/controllers use `Email`)
+  // Kept for compatibility with existing user data and API responses.
   Email: {
     type: String,
     required: true,

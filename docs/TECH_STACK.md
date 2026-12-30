@@ -27,7 +27,7 @@ For the currently running application and setup instructions, see the [main READ
 | AI integration | Server-side provider adapter | Extract and normalize scholarship fields or power assistant features |
 | Testing | Vitest, Supertest, and Playwright | Unit, API integration, and browser end-to-end tests |
 
-Use the existing Joi validation during the transition if replacing it would add risk. Standardize on one validation approach per API boundary rather than maintaining duplicate schemas indefinitely.
+The current API uses Joi at its request boundaries. Standardize on one validation approach per API boundary rather than maintaining duplicate schemas indefinitely.
 
 ## High-Level Design
 
@@ -49,7 +49,7 @@ The browser should call the Express API for protected data and actions. Keep API
 
 ## Suggested Repository Layout
 
-Adopt a workspace layout when the new frontend is introduced. Move existing files in small, reviewable steps rather than reorganizing the entire application at once.
+The Next.js app currently lives in `apps/web`; the Express API remains at the repository root. Move the API into `apps/api` only as a separate, incremental change.
 
 ```text
 apps/
@@ -85,7 +85,7 @@ AI output is untrusted input. Verify dates, eligibility, amounts, and applicatio
 ## Security and Operations
 
 - Keep secrets in environment variables or a managed secret store; never commit them.
-- Use HTTPS in production, secure HTTP-only cookies, and a specific CORS allowlist.
+- Use HTTPS in production, secure HTTP-only cookies, and an exact allowlist for state-changing API origins.
 - Protect session-based state-changing requests against CSRF and apply rate limits to authentication and expensive endpoints.
 - Enforce student/admin authorization on the API, not only by hiding frontend controls.
 - Add structured logs, health checks, and monitoring as deployment needs grow; avoid logging passwords, tokens, or sensitive profile data.
@@ -94,15 +94,15 @@ AI output is untrusted input. Verify dates, eligibility, amounts, and applicatio
 
 ## Incremental Upgrade Plan
 
-1. **Continue stabilizing the app:** address security and reliability issues, document behavior, and add tests around important flows.
+1. **Stabilize the migrated app:** address security and reliability issues, document behavior, and add tests around important flows.
 2. **Introduce TypeScript in the API:** configure strict checks and migrate modules gradually while keeping routes working.
 3. **Harden the versioned API:** improve consistent validation, errors, pagination, and authorization as new endpoints are added.
 4. **Add worker infrastructure when required:** introduce Redis and BullMQ with one bounded background workflow, such as admin-triggered scholarship imports.
 5. **Add AI-assisted processing carefully:** use schema validation, source traceability, duplicate checks, and admin approval.
 6. **Scale based on evidence:** use monitoring and measured bottlenecks to decide whether to optimize, add caching/search, or separate services.
 
-The public, student, and admin Next.js pages are now migrated incrementally, while EJS remains available. Preserve a working production path and verify changes against the existing Express authorization and session behavior.
+The public, student, and admin website is served by Next.js. The EJS interface and legacy browser assets have been removed; Express remains the API, authentication, session, and database service.
 
 ## Current Versus Planned
 
-The existing application is a Node.js/Express app using EJS, MongoDB/Mongoose, Passport, and Joi. A separate Next.js + TypeScript frontend lives in `apps/web` and now includes public, student, and admin pages. Express remains the database and session authority; the frontend reaches it through same-origin rewrites to `/api/v1` and `/auth`. The home page uses public scholarship/story highlight data and server-side GNews access. Migrating the Express backend to TypeScript, adding Redis/BullMQ workers, and implementing the AI/scraping pipeline remain future work.
+ScholarEase currently uses a Next.js + TypeScript website in `apps/web` and a JavaScript Express API at the repository root. MongoDB/Mongoose remains the data store; Passport handles Google OAuth, while the API handles email/password authentication and role-based sessions. The website reaches Express through same-origin rewrites to `/api/v1` and `/auth`. Migrating the Express API to TypeScript, adding Redis/BullMQ workers, and implementing the AI/scraping pipeline remain future work.

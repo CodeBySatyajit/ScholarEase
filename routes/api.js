@@ -1,11 +1,12 @@
 const express = require("express");
 const ApiController = require("../controllers/api.js");
-const ScholarshipController = require("../controllers/scholarship.js");
+const ScholarshipApiController = require("../controllers/scholarshipApi.js");
 const { requireAdmin, requireUser, requireWebOrigin } = require("../middleware/apiAuth.js");
 
 const router = express.Router();
 
 router.get("/api/v1/session", ApiController.getSession);
+router.get("/api/v1/scholarships", ScholarshipApiController.listScholarships);
 
 router.post("/api/v1/auth/signup", requireWebOrigin, ApiController.signup);
 router.post("/api/v1/auth/login", requireWebOrigin, ApiController.login);

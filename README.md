@@ -1,130 +1,90 @@
 # ScholarEase
 
 <p align="center">
-  <img src="public/Assets/logo.jpg" alt="ScholarEase logo" width="120">
+  <img src="apps/web/public/Assets/logo.jpg" alt="ScholarEase logo" width="120">
 </p>
 
 <p align="center">
-  A full-stack scholarship discovery platform that helps students find, filter, save, and apply for education opportunities.
+  A scholarship discovery platform that helps students find, filter, save, and apply for education opportunities.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white" alt="Node.js">
   <img src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" alt="Express">
   <img src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white" alt="MongoDB">
-  <img src="https://img.shields.io/badge/EJS-Templates-B4CA65?logo=ejs&logoColor=black" alt="EJS">
+  <img src="https://img.shields.io/badge/Next.js-React-black?logo=next.js" alt="Next.js">
   <img src="https://img.shields.io/badge/License-ISC-blue" alt="ISC License">
 </p>
 
 ## Overview
 
-**ScholarEase** centralizes scholarship information for students across education levels, from Class 1 through post-graduation. The platform combines searchable scholarship listings with profile-based recommendations, saved opportunities, application tracking, success stories, and an administrative management panel.
+ScholarEase centralizes scholarship information for students across education levels, from Class 1 through post-graduation. The Next.js website provides public scholarship discovery, student accounts and recommendations, success stories, and scholarship administration. Express remains the versioned API, authentication, session, and MongoDB service.
 
-## Key Features
+## Features
 
-### Student Experience
+- Search and filter opportunities by keywords, education, gender, state, category, course, and scholarship type.
+- View scholarship eligibility, benefits, documents, deadlines, amounts, regions, and application links.
+- Register or sign in with email and password, or use Google OAuth.
+- Create a student profile, save scholarships, and track applications.
+- Enable profile-based scholarship recommendations.
+- Read and submit scholarship success stories.
+- Manage scholarships through the admin dashboard.
+- Browse education news from GNews; the API key remains on the server.
 
-- Search scholarships using keywords
-- Filter opportunities by education level, gender, state, category, course, and scholarship type
-- View eligibility, benefits, documents, deadlines, amounts, regions, and application links
-- Sign up and log in with email and password or Google OAuth
-- Create and update a detailed student profile
-- Save scholarships and manage a personal saved-list
-- Track the number of applications submitted
-- Enable profile-based scholarship recommendations
-- Read success stories and submit reviews
-- View educational news through the GNews API
-
-### Profile-Based Recommendations
-
-When enabled, the recommendation engine compares a student's profile with scholarship data and matches on:
-
-- Education level
-- Category
-- State
-- Gender
-- Available scholarship values such as "All" or `null`
-
-Matching results are sorted by deadline, with the nearest deadline shown first.
-
-### Admin Experience
-
-- Secure separate admin login
-- Dashboard for scholarship management
-- Add, edit, and delete scholarship records
-- Manage scholarship details and eligibility attributes
-
-## Current Technology Stack
+## Technology
 
 | Area | Technology |
 | --- | --- |
-| Runtime | Node.js |
-| Web framework | Express 5 |
-| Database | MongoDB |
-| ODM | Mongoose |
-| Templates | EJS and EJS-Mate |
-| Authentication | Passport.js, Passport Local, Passport Google OAuth 2.0 |
-| Password security | bcrypt |
-| Sessions | express-session and connect-mongo |
+| Website | Next.js, React, TypeScript, CSS Modules |
+| API | Node.js, Express 5, JavaScript |
+| Database | MongoDB, Mongoose |
 | Validation | Joi |
-| Frontend | Next.js, React, TypeScript, HTML, CSS, JavaScript, Bootstrap |
-| News data | GNews API |
+| Authentication | Passport Google OAuth, email/password API, express-session |
+| Sessions | express-session, connect-mongo |
+| News | GNews API |
 
-The existing Express application still serves the EJS interface and remains the data and session authority. The separate **Next.js + TypeScript frontend** in [`apps/web`](./apps/web/README.md) now includes the public, student, and admin pages, backed by same-origin Express JSON APIs. The EJS interface remains available while the Next.js frontend is used on port `3001`; Redis/BullMQ, scraping, and AI workers remain future work. See the [ScholarEase technology stack and upgrade guide](./docs/TECH_STACK.md) for the target architecture and incremental migration plan.
+The browser uses the Next.js app in [`apps/web`](./apps/web/README.md). Same-origin rewrites forward API and OAuth requests to Express. The old EJS website and its static assets have been removed.
 
-## Project Structure
+## Repository layout
 
 ```text
 .
-├── app.js                  # Application entry point and middleware setup
+├── app.js                     # Express API startup and MongoDB session setup
+├── apps/
+│   └── web/                   # Next.js website
 ├── config/
-│   └── passport.js         # Local and Google Passport strategies
-├── controllers/            # Route handlers and application logic
-├── middleware/             # Authentication middleware
-├── models/                 # Mongoose models
-├── public/
-│   ├── Assets/             # Images and logo assets
-│   ├── css/               # Application styles
-│   └── js/                # Browser-side JavaScript
-├── routes/                 # Express route definitions
-├── utils/                  # Shared helpers and admin setup script
-├── views/
-│   ├── admin/              # Admin pages
-│   ├── general/            # About, contact, and FAQ pages
-│   ├── includes/           # Shared navbar, sidebar, topbar, and footer
-│   ├── layouts/            # EJS layouts
-│   ├── scholarships/       # Home and scholarship views
-│   └── users/              # Login, signup, dashboard, and profile views
-├── package.json
-└── schema.js               # Joi signup validation
+│   ├── passport.js            # Google OAuth strategy
+│   └── webOrigin.js           # Frontend origin policy
+├── controllers/
+│   ├── api.js                 # Student, admin, review, home, and news APIs
+│   └── scholarshipApi.js      # Public scholarship browse and filters
+├── middleware/
+│   └── apiAuth.js             # API authorization and write-origin checks
+├── models/                    # Mongoose models
+├── routes/
+│   ├── api.js                 # Versioned JSON API
+│   └── auth.js                # Google OAuth routes
+├── utils/
+│   └── createAdmin.js         # Initial admin setup
+└── schema.js                  # Signup validation
 ```
 
 ## Prerequisites
 
-- Node.js 20 or newer
-- npm
-- MongoDB, either:
-  - A local MongoDB instance, or
-  - A MongoDB Atlas cluster
-- Google OAuth credentials for Google login
-- A GNews API key for the education news section
+- Node.js 20 or newer and npm
+- MongoDB locally or a MongoDB Atlas cluster
+- Google OAuth credentials for Google sign-in (optional)
+- A GNews API key for education news (optional)
 
-## Installation
+## Local setup
 
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/CodeBySatyajit/Scholarship.git
-   cd Scholarship
-   ```
-
-2. Install dependencies:
+1. Install the Express API dependencies from the repository root:
 
    ```bash
    npm install
    ```
 
-3. Create a `.env` file in the project root:
+2. Create a root `.env` file:
 
    ```env
    MONGO_URL=mongodb://127.0.0.1:27017/ScholarEase
@@ -138,15 +98,15 @@ The existing Express application still serves the EJS interface and remains the 
    NEWS_API_KEY=your-gnews-api-key
    ```
 
-4. Start the Express API and wait for the MongoDB connection:
+3. Start the API from the repository root:
 
    ```bash
-   node app.js
+   npm run dev
    ```
 
-   The API starts only after MongoDB connects. If Atlas rejects the connection, allow your current IP in the cluster's Network Access settings and retry; do not disable TLS certificate verification.
+   The API listens on port `3000` and starts only after MongoDB connects.
 
-5. In a second terminal, start the Next.js website:
+4. In a second terminal, start the website:
 
    ```bash
    cd apps/web
@@ -154,48 +114,35 @@ The existing Express application still serves the EJS interface and remains the 
    npm run dev
    ```
 
-   Open:
+   Open `http://localhost:3001`.
 
-   ```text
-   http://localhost:3001
-   ```
+In non-production environments, `WEB_ORIGIN` defaults to `http://localhost:3001` when unset. Production must set the exact public frontend origin. See [`apps/web/README.md`](./apps/web/README.md) for frontend configuration.
 
-   See [`apps/web/README.md`](./apps/web/README.md) for the migrated routes and production configuration.
-
-## Environment Variables
+## Environment variables
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `MONGO_URL` | Yes | MongoDB connection string used by Mongoose and the session store |
-| `SECRET` | Yes | Encrypts and signs session data |
-| `GOOGLE_CLIENT_ID` | For Google login | Google OAuth application client ID |
-| `GOOGLE_CLIENT_SECRET` | For Google login | Google OAuth application client secret |
-| `GOOGLE_CALLBACK_URL` | For Google login | OAuth callback URL |
-| `WEB_ORIGIN` | For Next.js writes | Exact public origin allowed to submit authenticated or mutating API requests |
-| `NEWS_API_KEY` | Optional | GNews API key for the latest-news section |
-| `SCHOLAREASE_API_URL` | Next.js frontend | Express API origin; defaults to `http://localhost:3000` in development |
+| `MONGO_URL` | Yes | MongoDB connection used by Mongoose and sessions |
+| `SECRET` | Yes | Strong secret for signing and encrypting sessions |
+| `GOOGLE_CLIENT_ID` | Google sign-in | Google OAuth client ID |
+| `GOOGLE_CLIENT_SECRET` | Google sign-in | Google OAuth client secret |
+| `GOOGLE_CALLBACK_URL` | Google sign-in | OAuth callback URL |
+| `WEB_ORIGIN` | Production | Exact frontend origin allowed to submit API writes |
+| `NEWS_API_KEY` | Optional | Server-side GNews key |
+| `SCHOLAREASE_API_URL` | Production frontend build | Express API origin for Next.js rewrites |
+| `PORT` | Optional | Express port; defaults to `3000` |
 
-For production, use a strong, unique `SECRET`, restrict OAuth origins and callback URLs, and never commit the `.env` file.
+Never commit `.env` files, API keys, database credentials, or session secrets.
 
-## Google OAuth Setup
+## Admin setup
 
-1. Create or select a project in Google Cloud Console.
-2. Configure the OAuth consent screen.
-3. Create a **Web application** OAuth 2.0 client.
-4. Add `http://localhost:3001/auth/google/callback` as an authorized redirect URI when using the Next.js frontend locally.
-5. Add the client ID and secret to `.env`.
-
-Use the production callback URL instead when deploying the application.
-
-## Create an Admin Account
-
-The repository includes a setup script that creates a default admin account:
+Run the initial admin setup script:
 
 ```bash
 node utils/createAdmin.js
 ```
 
-Default credentials created by the script:
+If it does not already exist, the script creates this local setup account:
 
 ```text
 Username: admin
@@ -203,68 +150,43 @@ Password: admin123
 Email: admin@scholarease.com
 ```
 
-> **Security:** Change these credentials immediately after the first login and do not use the default password in production. The script is intended for initial setup only.
+Change the password immediately after setup and never use these default credentials in production.
 
-## Main Routes
+## Website pages
 
-| Route | Access | Purpose |
-| --- | --- | --- |
-| `/` | Public | Home page and trending scholarships |
-| `/scholarships` | Public | Browse and filter scholarships |
-| `/api/v1/scholarships` | Public | JSON scholarship listings and filters for the Next.js frontend |
-| `/api/v1/home` | Public | Scholarship and student-story highlights for the Next.js home page |
-| `/api/v1/news` | Public | Education news from GNews; the API key remains on the server |
-| `/scholarships/recommended` | Logged-in user | Profile-based recommendations |
-| `/signup` | Public | Create a student account |
-| `/login` | Public | Student login |
-| `/dashboard` | Logged-in user | Student dashboard |
-| `/profile` | Logged-in user | Update personal and education information |
-| `/saved-scholarships` | Logged-in user | View saved scholarships |
-| `/reviews` | Public / logged-in user | Read stories publicly; submit a story while signed in |
-| `/admin/login` | Public | Administrator login |
-| `/admin/dashboard` | Administrator | Manage scholarships |
-| `/about` | Public | About ScholarEase |
-| `/contact` | Public | Contact page |
-| `/faq` | Public | Frequently asked questions |
+- Public: `/`, `/about`, `/faq`, `/contact`, `/scholarships`, and `/reviews`
+- Student: `/login`, `/signup`, `/dashboard`, `/profile`, `/saved-scholarships`, and `/scholarships/recommended`
+- Admin: `/admin/login`, `/admin/dashboard`, `/admin/add-scholarship`, and `/admin/edit-scholarship/[id]`
 
-## Running in Production
+## API routes
 
-Set `NODE_ENV=production` and provide secure environment variables:
+- Public data: `/api/v1/scholarships`, `/api/v1/home`, `/api/v1/news`, `/api/v1/reviews`, `/api/v1/session`
+- Student auth and profile: `/api/v1/auth/*`, `/api/v1/users/me/*`
+- Student recommendations: `/api/v1/scholarships/recommended`
+- Admin auth and scholarship CRUD: `/api/v1/admin/*`
+
+## Production
+
+Set `NODE_ENV=production`, `MONGO_URL`, `SECRET`, and `WEB_ORIGIN` for Express. Configure the OAuth callback with Google and your production frontend origin. Build and start Next.js with its API origin set:
 
 ```bash
-NODE_ENV=production node app.js
+cd apps/web
+npm run build
+npm run start
 ```
 
-The application listens on port `3000` by default. Before deployment, configure MongoDB access, Google OAuth callback URLs, session security, HTTPS, and the GNews API key.
+Set `SCHOLAREASE_API_URL` to the Express API origin in the frontend build and runtime environment. Use HTTPS and secure cookies in production.
 
-## Testing
+## Validation
 
-This project does not currently define an automated test script. `npm test` is not configured, and manual testing should cover:
+Run the frontend checks from `apps/web`:
 
-- Local and Google OAuth registration/login
-- Scholarship search and all filters
-- Profile updates and recommendation matching
-- Bookmarking and application-count updates
-- Admin authentication and CRUD operations
-- Session persistence and logout behavior
+```bash
+npm run lint
+npm run build
+```
 
-## Contributing
-
-Contributions are welcome:
-
-1. Fork the repository.
-2. Create a focused feature branch.
-3. Make and test your changes.
-4. Open a pull request with a clear description and relevant screenshots.
-
-Please avoid committing `.env` files, database credentials, API keys, or `node_modules`.
-
-## Author
-
-**Satyajit Gaikwad**
-
-- GitHub: [@CodeBySatyajit](https://github.com/CodeBySatyajit)
-- Repository: [CodeBySatyajit/Scholarship](https://github.com/CodeBySatyajit/Scholarship)
+Production builds require `SCHOLAREASE_API_URL`. Verify local API/session connectivity and the student/admin workflows after configuring MongoDB.
 
 ## License
 
