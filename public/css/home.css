@@ -511,6 +511,7 @@
     width: 100%;
     height: 220px;
     overflow: hidden;
+    background: linear-gradient(135deg, #e8eaff, #f8e9f2);
   }
 
   .card-image-wrapper img {

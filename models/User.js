@@ -95,7 +95,8 @@ const registerSchema = new Schema({
 // Ensure canonical fields used by unique indexes are always populated
 registerSchema.pre("validate", function () {
   if (this.Email) {
-    this.email = this.Email.toLowerCase();
+    this.Email = this.Email.trim().toLowerCase();
+    this.email = this.Email;
   }
 
   // Use email as username fallback to satisfy legacy username_1 index

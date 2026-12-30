@@ -94,16 +94,15 @@ AI output is untrusted input. Verify dates, eligibility, amounts, and applicatio
 
 ## Incremental Upgrade Plan
 
-1. **Stabilize the current app:** address security and reliability issues, document current behavior, and add tests around important existing flows.
+1. **Continue stabilizing the app:** address security and reliability issues, document behavior, and add tests around important flows.
 2. **Introduce TypeScript in the API:** configure strict checks and migrate modules gradually while keeping routes working.
-3. **Build the Next.js frontend:** start with public scholarship browsing and connect it to the existing Express routes/API.
-4. **Formalize the API:** move toward `/api/v1`, consistent validation, errors, pagination, and authorization.
-5. **Add worker infrastructure when required:** introduce Redis and BullMQ with one bounded background workflow, such as admin-triggered scholarship imports.
-6. **Add AI-assisted processing carefully:** use schema validation, source traceability, duplicate checks, and admin approval.
-7. **Scale based on evidence:** use monitoring and measured bottlenecks to decide whether to optimize, add caching/search, or separate services.
+3. **Harden the versioned API:** improve consistent validation, errors, pagination, and authorization as new endpoints are added.
+4. **Add worker infrastructure when required:** introduce Redis and BullMQ with one bounded background workflow, such as admin-triggered scholarship imports.
+5. **Add AI-assisted processing carefully:** use schema validation, source traceability, duplicate checks, and admin approval.
+6. **Scale based on evidence:** use monitoring and measured bottlenecks to decide whether to optimize, add caching/search, or separate services.
 
-Do not migrate authentication, data models, or every page in one rewrite. Preserve a working production path and verify each migration step before moving more functionality.
+The public, student, and admin Next.js pages are now migrated incrementally, while EJS remains available. Preserve a working production path and verify changes against the existing Express authorization and session behavior.
 
 ## Current Versus Planned
 
-The existing application is a Node.js/Express app using EJS, MongoDB/Mongoose, Passport, and Joi. A separate Next.js + TypeScript frontend has been started in `apps/web`; only the About page hero and mission sections have been migrated, and it is not connected to the Express backend yet. Migrating the Express backend to TypeScript, adding Redis/BullMQ workers, and implementing the AI/scraping pipeline remain future work.
+The existing application is a Node.js/Express app using EJS, MongoDB/Mongoose, Passport, and Joi. A separate Next.js + TypeScript frontend lives in `apps/web` and now includes public, student, and admin pages. Express remains the database and session authority; the frontend reaches it through same-origin rewrites to `/api/v1` and `/auth`. The home page uses public scholarship/story highlight data and server-side GNews access. Migrating the Express backend to TypeScript, adding Redis/BullMQ workers, and implementing the AI/scraping pipeline remain future work.

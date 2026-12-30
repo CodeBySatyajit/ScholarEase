@@ -1,5 +1,11 @@
 const User = require('../models/User');
 const UserInfo = require('../models/UserInfo');
+const getWebOrigin = require('../config/webOrigin');
+
+function webPath(path) {
+  const origin = getWebOrigin();
+  return origin ? `${origin}${path}` : path;
+}
 
 // Handle Google OAuth callback
 module.exports.googleCallback = async (req, res) => {
@@ -9,7 +15,7 @@ module.exports.googleCallback = async (req, res) => {
 
     if (!user) {
       req.flash('error', 'Authentication failed. Please try again.');
-      return res.redirect('/login');
+      return res.redirect(webPath('/login'));
     }
 
     // Ensure UserInfo exists for the user
@@ -33,15 +39,15 @@ module.exports.googleCallback = async (req, res) => {
       if (err) {
         console.error('Session save error:', err);
         req.flash('error', 'Failed to create session');
-        return res.redirect('/login');
+        return res.redirect(webPath('/login'));
       }
 
       req.flash('success', `Welcome ${user.FirstName}! You have successfully logged in with Google.`);
-      res.redirect('/dashboard');
+      res.redirect(webPath('/dashboard'));
     });
   } catch (err) {
     req.flash('error', 'An error occurred during Google login: ' + err.message);
-    res.redirect('/login');
+    res.redirect(webPath('/login'));
   }
 };
 
@@ -56,7 +62,7 @@ module.exports.linkGoogleAccount = async (req, res) => {
 
     if (!currentUser) {
       req.flash('error', 'User session expired. Please log in again.');
-      return res.redirect('/login');
+      return res.redirect(webPath('/login'));
     }
 
     // Check if Google ID is already linked to another account
@@ -64,7 +70,7 @@ module.exports.linkGoogleAccount = async (req, res) => {
 
     if (existingGoogleUser && existingGoogleUser._id.toString() !== currentUser._id.toString()) {
       req.flash('error', 'This Google account is already linked to another user account.');
-      return res.redirect('/profile');
+      return res.redirect(webPath('/profile'));
     }
 
     // Update current user with Google ID
@@ -81,10 +87,10 @@ module.exports.linkGoogleAccount = async (req, res) => {
 
     req.flash('success', 'Google account successfully linked to your profile!');
 
-    res.redirect('/profile');
+    res.redirect(webPath('/profile'));
   } catch (err) {
     req.flash('error', 'Failed to link Google account');
-    res.redirect('/profile');
+    res.redirect(webPath('/profile'));
   }
 };
 

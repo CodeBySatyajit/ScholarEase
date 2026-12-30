@@ -1,6 +1,64 @@
 const scholarships = require("../models/scholarship.js");
 const Review = require("../models/review.js");
 
+const searchableFields = [
+    "title",
+    "Eligibility",
+    "About",
+    "Benefits",
+    "Documents",
+    "Region",
+    "CourseCategory",
+    "type",
+    "Gender",
+    "Note"
+];
+
+function filterValue(filters, key) {
+    const value = filters[key];
+    return typeof value === "string" ? value.trim() : "";
+}
+
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildScholarshipQuery(filters) {
+    const query = {};
+    const exactFilters = [
+        ["classLevel", "Education"],
+        ["gender", "Gender"],
+        ["state", "State"],
+        ["category", "Category"],
+        ["courseCategory", "CourseCategory"],
+        ["type", "type"]
+    ];
+
+    for (const [filterKey, field] of exactFilters) {
+        const value = filterValue(filters, filterKey);
+        if (value) {
+            query[field] = { $regex: new RegExp(`^${escapeRegex(value)}$`, "i") };
+        }
+    }
+
+    const keyword = filterValue(filters, "keyword");
+    if (keyword) {
+        const words = keyword.split(/\s+/).filter(Boolean);
+        query.$or = words.flatMap((word) => {
+            const escapedWord = escapeRegex(word);
+            return searchableFields.map((field) => ({
+                [field]: { $regex: escapedWord, $options: "i" }
+            }));
+        });
+    }
+
+    return query;
+}
+
+function findScholarships(filters) {
+    return scholarships.find(buildScholarshipQuery(filters)).sort({ updatedAt: -1 });
+}
+
 module.exports.renderScholarshipForm = async (req, res) => {
     try {
         // Get user's saved scholarships if logged in
@@ -14,71 +72,7 @@ module.exports.renderScholarshipForm = async (req, res) => {
             }
         }
 
-        // Extract query parameters for filters and search
-        const { classLevel, gender, state, category, courseCategory, type, keyword } = req.query;
-        
-        // Build dynamic MongoDB query object
-        const query = {};
-        
-        // Apply filters only if they exist (case-insensitive matching)
-        if (classLevel && classLevel.trim() !== '') {
-            query.Education = { $regex: new RegExp(`^${classLevel}$`, 'i') };
-        }
-        
-        if (gender && gender.trim() !== '') {
-            query.Gender = { $regex: new RegExp(`^${gender}$`, 'i') };
-        }
-        
-        if (state && state.trim() !== '') {
-            query.State = { $regex: new RegExp(`^${state}$`, 'i') };
-        }
-        
-        if (category && category.trim() !== '') {
-            query.Category = { $regex: new RegExp(`^${category}$`, 'i') };
-        }
-        
-        if (courseCategory && courseCategory.trim() !== '') {
-            query.CourseCategory = { $regex: new RegExp(`^${courseCategory}$`, 'i') };
-        }
-        
-        if (type && type.trim() !== '') {
-            query.type = { $regex: new RegExp(`^${type}$`, 'i') };
-        }
-        
-        // Keyword search: if ANY word matches ANY field, include the scholarship
-        if (keyword && keyword.trim() !== '') {
-            // Split the keyword into individual words and remove empty strings
-            const keywords = keyword.trim().split(/\s+/).filter(word => word.length > 0);
-            
-            // Create $or condition: ANY keyword matching ANY field
-            const orConditions = [];
-            
-            keywords.forEach(word => {
-                // Escape special regex characters to prevent regex injection
-                const escapedWord = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-                
-                orConditions.push(
-                    { title: { $regex: escapedWord, $options: 'i' } },
-                    { Eligibility: { $regex: escapedWord, $options: 'i' } },
-                    { About: { $regex: escapedWord, $options: 'i' } },
-                    { Benefits: { $regex: escapedWord, $options: 'i' } },
-                    { Documents: { $regex: escapedWord, $options: 'i' } },
-                    { Region: { $regex: escapedWord, $options: 'i' } },
-                    { CourseCategory: { $regex: escapedWord, $options: 'i' } },
-                    { type: { $regex: escapedWord, $options: 'i' } },
-                    { Gender: { $regex: escapedWord, $options: 'i' } },
-                    { Note: { $regex: escapedWord, $options: 'i' } }
-                );
-            });
-            
-            // Add $or condition to query
-            if (orConditions.length > 0) {
-                query.$or = orConditions;
-            }
-        }
-        
-        // Execute the query with all filters applied, sorted by latest updates first
-        const scholarshipsList = await scholarships.find(query).sort({ updatedAt: -1 });
+        const scholarshipsList = await findScholarships(req.query);
         
         // Render the template with filtered scholarships and applied filters
         res.render("scholarships/scholarships.ejs", { 
@@ -94,6 +88,29 @@ module.exports.renderScholarshipForm = async (req, res) => {
     }
 };
 
+module.exports.listScholarships = async (req, res) => {
+    try {
+        const filterKeys = ["keyword", "classLevel", "gender", "state", "category", "courseCategory", "type"];
+        const hasInvalidFilter = filterKeys.some((key) => {
+            const value = req.query[key];
+            return value !== undefined && (typeof value !== "string" || value.length > 200);
+        });
+
+        if (hasInvalidFilter) {
+            return res.status(400).json({ error: "Scholarship filters must be single values of 200 characters or fewer." });
+        }
+
+        const scholarshipList = await findScholarships(req.query)
+            .select("title type Amount About Eligibility Deadline Benefits Region Documents ApplyLink Gender Category CourseCategory State Education Note")
+            .lean();
+
+        res.json({ scholarships: scholarshipList });
+    } catch (error) {
+        console.error("Failed to retrieve scholarships from the public API", error);
+        res.status(500).json({ error: "Unable to retrieve scholarships right now." });
+    }
+};
+
 module.exports.homePage =  async (req, res) => {
     try {
         const scholarshipsList = await scholarships.find({}).sort({ updatedAt: -1 });
@@ -101,8 +118,7 @@ module.exports.homePage =  async (req, res) => {
         res.render("scholarships/home.ejs", { 
             scholarships: scholarshipsList,
             reviews: reviews,
-            filters: {}, // Pass empty filters object for consistency
-            newsApiKey: process.env.NEWS_API_KEY
+            filters: {}
         });
     } catch (e) {
         req.flash("error", e.message);

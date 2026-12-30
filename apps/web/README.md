@@ -31,6 +31,8 @@ GOOGLE_CALLBACK_URL=http://localhost:3001/auth/google/callback
 NEWS_API_KEY=your-gnews-api-key
 ```
 
+In non-production environments, Express accepts browser writes from `http://localhost:3001` when `WEB_ORIGIN` is unset. Set `WEB_ORIGIN` explicitly to the exact public frontend origin in production; requests from other origins are rejected.
+
 Set `SCHOLAREASE_API_URL` in the frontend environment when Express is not at `http://localhost:3000`; production builds require it and use it to create the API and OAuth rewrites. In production, set it to the Express API origin and set `WEB_ORIGIN` and `GOOGLE_CALLBACK_URL` to the public frontend origin. The Next.js rewrites preserve the browser session cookie for API and Google OAuth requests.
 
 `NEWS_API_KEY` is optional; without it, the home page shows an explicit news-unavailable message.

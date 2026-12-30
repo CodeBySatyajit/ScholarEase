@@ -28,7 +28,7 @@ passport.use('local', new LocalStrategy(
   },
   async (req, Email, Password, done) => {
     try {
-      const user = await User.findOne({ Email });
+      const user = await User.findOne({ email: Email.trim().toLowerCase() });
 
       if (!user) {
         return done(null, false, { message: 'Invalid Email or Password' });
@@ -68,7 +68,9 @@ passport.use('google', new GoogleStrategy(
         return done(null, user);
       }
       // Check if email already exists (email authentication user)
-      const existingEmailUser = await User.findOne({ Email: profile.emails[0].value });
+      const existingEmailUser = await User.findOne({
+        email: profile.emails[0].value.trim().toLowerCase(),
+      });
 
       if (existingEmailUser) {
 

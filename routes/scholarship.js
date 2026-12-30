@@ -6,6 +6,9 @@ const ScholarshipController = require("../controllers/scholarship.js");
 
 const router = express.Router();
 
+router.route("/api/v1/scholarships")
+    .get(ScholarshipController.listScholarships);
+
 // AI Recommendation route - requires login (MUST come BEFORE /scholarships)
 router.route("/scholarships/recommended")
     .get(WrapAsync(ScholarshipController.renderRecommendedScholarships));
