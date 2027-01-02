@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import PaginationControls from "@/components/PaginationControls";
-import RetryButton from "@/components/RetryButton";
 import type { PaginationInfo } from "@/lib/api";
-import ScholarshipCard, { type Scholarship } from "./ScholarshipCard";
-import styles from "./page.module.css";
+import { type Scholarship } from "./ScholarshipCard";
+import ScholarshipSearchBrowser from "./ScholarshipSearchBrowser";
 
 export const metadata: Metadata = {
   title: "Browse Scholarships",
@@ -293,176 +290,18 @@ export default async function ScholarshipsPage({
     hasNextPage: false,
     hasPreviousPage: false,
   };
-  const queryParams: Record<string, string> = {};
-  for (const key of filterKeys) {
-    const value = filters[key];
-    if (value) queryParams[key] = value;
-  }
-  queryParams.sortBy = sortBy;
-  queryParams.sortOrder = sortOrder;
-
   return (
-    <main className={styles.page}>
-      <h1 className={styles.visuallyHidden}>Browse scholarships</h1>
-      <div className={styles.layout}>
-        <aside className={styles.filterPanel} aria-labelledby="filter-title">
-          <h2 id="filter-title">Filter</h2>
-          <form action="/scholarships" method="get">
-            <input type="hidden" name="limit" value={pageSize} />
-            <label className={styles.filterField}>
-              <span>Search scholarships</span>
-              <input
-                name="keyword"
-                type="search"
-                maxLength={200}
-                defaultValue={filters.keyword ?? ""}
-                placeholder="Title, eligibility, benefits..."
-              />
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Education level</span>
-              <select name="classLevel" defaultValue={filters.classLevel ?? ""}>
-                <option value="">All</option>
-                {educationLevels.map((level) => (
-                  <option key={level} value={level}>
-                    {level}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Scholarship type</span>
-              <select name="type" defaultValue={filters.type ?? ""}>
-                <option value="">All</option>
-                <option value="Government">Government</option>
-                <option value="Private">Private</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Gender</span>
-              <select name="gender" defaultValue={filters.gender ?? ""}>
-                <option value="">All</option>
-                <option value="Female">Female</option>
-                <option value="Both">General</option>
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>State</span>
-              <select name="state" defaultValue={filters.state ?? ""}>
-                <option value="">All</option>
-                {states.map((state) => (
-                  <option key={state} value={state}>
-                    {state}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Category</span>
-              <select name="category" defaultValue={filters.category ?? ""}>
-                <option value="">All</option>
-                {categories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Course category</span>
-              <select
-                name="courseCategory"
-                defaultValue={filters.courseCategory ?? ""}
-              >
-                <option value="">All</option>
-                {courseCategories.map((course) => (
-                  <option key={course} value={course}>
-                    {course}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Sort by</span>
-              <select name="sortBy" defaultValue={sortBy}>
-                <option value="updatedAt">Recently updated</option>
-                <option value="Deadline">Deadline</option>
-                <option value="Amount">Amount</option>
-                <option value="title">Title</option>
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Sort order</span>
-              <select name="sortOrder" defaultValue={sortOrder}>
-                <option value="desc">Descending</option>
-                <option value="asc">Ascending</option>
-              </select>
-            </label>
-
-            <button className={styles.filterButton} type="submit">
-              Apply Filters
-            </button>
-            <Link className={styles.clearButton} href="/scholarships">
-              Clear Filters
-            </Link>
-          </form>
-        </aside>
-
-        <section className={styles.results} aria-labelledby="results-title">
-          <header className={styles.resultsHeader}>
-            <div>
-              <h2 id="results-title">Scholarship opportunities</h2>
-            </div>
-          </header>
-
-          {loadError ? (
-            <div className={styles.message} role="alert">
-              <h3>Scholarships are temporarily unavailable</h3>
-              <p>
-                {loadErrorMessage ||
-                  "Please try again later. If you manage this site, confirm that the Express API is running and SCHOLAREASE_API_URL is set."}
-              </p>
-              <RetryButton className={styles.retryButton}>
-                Try again
-              </RetryButton>
-            </div>
-          ) : scholarships.length > 0 ? (
-            <div className={styles.cardList}>
-              {scholarships.map((scholarship) => (
-                <ScholarshipCard
-                  key={scholarship._id}
-                  scholarship={scholarship}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className={styles.message}>
-              <h3>No scholarships found</h3>
-              <p>
-                Try changing your search or removing one or more filters.
-              </p>
-              <Link href="/scholarships">Clear all filters</Link>
-            </div>
-          )}
-
-          {!loadError && (
-            <PaginationControls
-              pagination={pagination}
-              basePath="/scholarships"
-              queryParams={queryParams}
-            />
-          )}
-        </section>
-      </div>
-    </main>
+    <ScholarshipSearchBrowser
+      initialScholarships={scholarships}
+      initialPagination={pagination}
+      initialFilters={filters}
+      initialSortBy={sortBy}
+      initialSortOrder={sortOrder}
+      initialError={loadError ? loadErrorMessage : ""}
+      educationLevels={educationLevels}
+      states={states}
+      categories={categories}
+      courseCategories={courseCategories}
+    />
   );
 }

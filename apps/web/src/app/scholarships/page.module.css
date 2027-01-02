@@ -73,7 +73,8 @@
   font-weight: 600;
 }
 
-.filterPanel form {
+.filterPanel form,
+.filterForm {
   position: relative;
   z-index: 1;
   display: grid;
@@ -119,6 +120,48 @@
 .filterField select:focus-visible {
   outline: 3px solid rgb(129 140 248 / 22%);
   border-color: #818cf8;
+}
+
+.searchField {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchField input {
+  padding-left: 2.5rem;
+  padding-right: 2.5rem;
+  cursor: text;
+}
+
+.searchIcon {
+  position: absolute;
+  z-index: 2;
+  left: 0.85rem;
+  color: #64748b;
+  font-size: 1.25rem;
+  transform: rotate(-15deg);
+  pointer-events: none;
+}
+
+.searchField button {
+  position: absolute;
+  z-index: 2;
+  right: 0.55rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  color: #64748b;
+  background: transparent;
+  cursor: pointer;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.searchField button:hover {
+  color: #1e293b;
+  background: #eef2ff;
 }
 
 .filterButton,

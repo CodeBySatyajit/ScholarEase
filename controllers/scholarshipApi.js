@@ -24,6 +24,79 @@ function filterValue(filters, key) {
     return typeof value === "string" ? value.trim() : "";
 }
 
+function escapeRegex(value) {
+    return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildSearchCondition(keyword) {
+    const normalized = keyword.normalize("NFKC").replace(/\s+/g, " ").trim();
+    const terms = normalized.match(/[\p{L}\p{N}-]+/gu) || [];
+    if (!terms.length) {
+        throw Object.assign(
+            new Error("Keyword must contain at least one letter or number."),
+            { status: 400 },
+        );
+    }
+
+    const scholarshipTypes = new Map([
+        ["government", "government"],
+        ["goverment", "government"],
+        ["govt", "government"],
+        ["private", "private"],
+        ["other", "other"],
+    ]);
+    const typeTerms = terms
+        .map((term) => scholarshipTypes.get(term.toLowerCase()))
+        .filter(Boolean);
+    const textTerms = terms.filter(
+        (term) => !scholarshipTypes.has(term.toLowerCase()),
+    );
+    const searchableFields = [
+        "title",
+        "Eligibility",
+        "About",
+        "Benefits",
+        "Region",
+        "Documents",
+        "Gender",
+        "Category",
+        "CourseCategory",
+        "State",
+        "Education",
+        "Note",
+    ];
+    const conditions = typeTerms.map((type) => ({ type }));
+    conditions.push(...textTerms.map((term) => {
+        const pattern = new RegExp(escapeRegex(term), "i");
+        return {
+            $or: searchableFields.map((field) => ({ [field]: pattern })),
+        };
+    }));
+
+    if (/^[a-f\d]{24}$/i.test(normalized)) {
+        conditions.push({
+            $expr: {
+                $eq: [
+                    { $toString: "$_id" },
+                    normalized.toLowerCase(),
+                ],
+            },
+        });
+    } else if (/^[a-f\d]+$/i.test(normalized) && normalized.length >= 6) {
+        conditions.push({
+            $expr: {
+                $regexMatch: {
+                    input: { $toString: "$_id" },
+                    regex: `^${escapeRegex(normalized.toLowerCase())}`,
+                    options: "i",
+                },
+            },
+        });
+    }
+
+    return conditions.length === 1 ? conditions[0] : { $and: conditions };
+}
+
 function buildScholarshipQuery(filters) {
     const query = {};
     const exactFilters = [
@@ -51,14 +124,10 @@ function buildScholarshipQuery(filters) {
 
     const keyword = filterValue(filters, "keyword");
     if (keyword) {
-        const terms = keyword.normalize("NFKC").match(/[\p{L}\p{N}]+/gu) || [];
-        if (!terms.length) {
-            throw Object.assign(
-                new Error("Keyword must contain at least one letter or number."),
-                { status: 400 },
-            );
-        }
-        query.$text = { $search: terms.join(" "), $language: "none" };
+        query.$and = [
+            ...(query.$and || []),
+            buildSearchCondition(keyword),
+        ];
     }
 
     return query;
