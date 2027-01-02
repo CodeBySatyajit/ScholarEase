@@ -27,6 +27,7 @@ router.get("/api/v1/users/me/saved-scholarships", requireUser, ApiController.get
 router.put("/api/v1/users/me/saved-scholarships/:scholarshipId", requireWebOrigin, requireUser, ApiController.toggleSavedScholarship);
 router.patch("/api/v1/users/me/applications", requireWebOrigin, requireUser, ApiController.updateApplicationCount);
 router.get("/api/v1/scholarships/recommended", requireUser, ApiController.getRecommendedScholarships);
+router.get("/api/v1/scholarships/:id", ScholarshipApiController.getScholarship);
 
 router.get("/api/v1/reviews", ApiController.listReviews);
 router.post("/api/v1/reviews", requireWebOrigin, requireUser, ApiController.createReview);

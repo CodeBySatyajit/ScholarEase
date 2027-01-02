@@ -1,11 +1,24 @@
 const bcrypt = require("bcrypt");
 const Joi = require("joi");
+const mongoose = require("mongoose");
 const Admin = require("../models/Admin.js");
 const Review = require("../models/review.js");
 const Scholarship = require("../models/scholarship.js");
 const User = require("../models/User.js");
 const UserInfo = require("../models/UserInfo.js");
 const signupSchema = require("../schema.js");
+const {
+    createPaginationMetadata,
+    paginateCursorQuery,
+    paginateQuery,
+    parseCursorPagination,
+    parsePagination,
+} = require("../utils/pagination.js");
+const {
+    adminScholarshipProjection,
+    scholarshipCardProjection,
+    savedScholarshipProjection,
+} = require("../utils/scholarshipProjections.js");
 
 const optionalScholarshipFields = new Set([
     "Gender",
@@ -267,7 +280,7 @@ module.exports.getStudentProfile = apiEndpoint(async (req, res) => {
             { userID: userId },
             { $setOnInsert: { userID: userId } },
             { new: true, upsert: true },
-        ).lean(),
+        ).select("-savedScholarships").lean(),
     ]);
     if (!user) {
         return res.status(404).json({ error: "Student account was not found." });
@@ -302,7 +315,7 @@ module.exports.updateStudentProfile = apiEndpoint(async (req, res) => {
             $setOnInsert: { userID: user._id },
         },
         { new: true, upsert: true, runValidators: true },
-    ).lean();
+    ).select("-savedScholarships").lean();
 
     const sessionUser = publicUser(user);
     req.session.user = sessionUser;
@@ -317,7 +330,7 @@ module.exports.getStudentDashboard = apiEndpoint(async (req, res) => {
             { userID: userId },
             { $setOnInsert: { userID: userId } },
             { new: true, upsert: true },
-        ).lean(),
+        ).select("-savedScholarships").lean(),
     ]);
     if (!user) {
         return res.status(404).json({ error: "Student account was not found." });
@@ -330,19 +343,102 @@ module.exports.getStudentDashboard = apiEndpoint(async (req, res) => {
         (userInfo.state ? 10 : 0) +
         (userInfo.city ? 10 : 0);
 
+    const [savedCountResult] = await UserInfo.aggregate([
+        { $match: { _id: userInfo._id } },
+        {
+            $project: {
+                savedScholarshipCount: {
+                    $size: { $ifNull: ["$savedScholarships", []] },
+                },
+            },
+        },
+    ]);
+
     res.json({
         user: publicUser(user),
         userInfo,
         profileCompletion: completion,
-        savedScholarshipCount: userInfo.savedScholarships.length,
+        savedScholarshipCount: savedCountResult?.savedScholarshipCount ?? 0,
     });
 });
 
 module.exports.getSavedScholarships = apiEndpoint(async (req, res) => {
-    const userInfo = await UserInfo.findOne({ userID: req.session.user.id })
-        .populate("savedScholarships")
-        .lean();
-    res.json({ scholarships: userInfo?.savedScholarships ?? [] });
+    const options = parsePagination(req.query, {
+        allowedSortFields: ["savedOrder"],
+        defaultSortBy: "savedOrder",
+        defaultSortOrder: "asc",
+    });
+    const [savedPage] = await UserInfo.aggregate([
+        { $match: { userID: new mongoose.Types.ObjectId(req.session.user.id) } },
+        {
+            $project: {
+                savedIds: { $ifNull: ["$savedScholarships", []] },
+            },
+        },
+        {
+            $set: {
+                totalRecords: { $size: "$savedIds" },
+            },
+        },
+        {
+            $set: {
+                currentPage: {
+                    $cond: [
+                        { $gt: ["$totalRecords", 0] },
+                        {
+                            $min: [
+                                options.page,
+                                { $ceil: { $divide: ["$totalRecords", options.pageSize] } },
+                            ],
+                        },
+                        1,
+                    ],
+                },
+            },
+        },
+        {
+            $project: {
+                totalRecords: 1,
+                currentPage: 1,
+                savedIds: {
+                    $slice: [
+                        "$savedIds",
+                        {
+                            $multiply: [
+                                { $subtract: ["$currentPage", 1] },
+                                options.pageSize,
+                            ],
+                        },
+                        options.pageSize,
+                    ],
+                },
+            },
+        },
+    ]);
+
+    const totalRecords = savedPage?.totalRecords ?? 0;
+    const pagination = createPaginationMetadata(
+        savedPage?.currentPage ?? 1,
+        options.pageSize,
+        totalRecords,
+    );
+    const savedIds = savedPage?.savedIds ?? [];
+    const scholarships = savedIds.length
+        ? await Scholarship.find({ _id: { $in: savedIds } })
+            .select(savedScholarshipProjection)
+            .lean()
+        : [];
+    const scholarshipsById = new Map(
+        scholarships.map((scholarship) => [scholarship._id.toString(), scholarship]),
+    );
+
+    res.json({
+        success: true,
+        scholarships: savedIds
+            .map((id) => scholarshipsById.get(id.toString()))
+            .filter(Boolean),
+        pagination,
+    });
 });
 
 module.exports.toggleSavedScholarship = apiEndpoint(async (req, res) => {
@@ -367,8 +463,8 @@ module.exports.toggleSavedScholarship = apiEndpoint(async (req, res) => {
         { userID: userId },
         { ...update, $setOnInsert: { userID: userId } },
         { new: true, upsert: true },
-    );
-    res.json({ saved: userInfo.savedScholarships.some((id) => id.toString() === scholarshipId) });
+    ).select("-savedScholarships").lean();
+    res.json({ saved: !isSaved });
 });
 
 module.exports.updateApplicationCount = apiEndpoint(async (req, res) => {
@@ -393,14 +489,39 @@ module.exports.updateApplicationCount = apiEndpoint(async (req, res) => {
     res.json({ applicationsSubmitted: userInfo.applicationsSubmitted });
 });
 
-module.exports.listReviews = apiEndpoint(async (_req, res) => {
-    const reviews = await Review.find({}).sort({ _id: -1 }).lean();
-    res.json({ reviews });
+module.exports.listReviews = apiEndpoint(async (req, res) => {
+    const cursorMode = req.query.cursorMode === "1";
+    const options = cursorMode
+        ? parseCursorPagination(req.query)
+        : parsePagination(req.query, {
+            allowedSortFields: ["_id"],
+            defaultSortBy: "_id",
+        });
+    const result = cursorMode
+        ? await paginateCursorQuery({
+            model: Review,
+            filter: {},
+            options,
+        })
+        : await paginateQuery({
+            model: Review,
+            filter: {},
+            options,
+        });
+    res.json({
+        success: true,
+        reviews: result.data,
+        pagination: result.pagination,
+    });
 });
 
 module.exports.getHomeHighlights = apiEndpoint(async (_req, res) => {
     const [scholarships, reviews] = await Promise.all([
-        Scholarship.find({}).sort({ updatedAt: -1 }).limit(4).lean(),
+        Scholarship.find({})
+            .select(scholarshipCardProjection)
+            .sort({ updatedAt: -1, _id: -1 })
+            .limit(4)
+            .lean(),
         Review.find({}).sort({ _id: -1 }).limit(4).lean(),
     ]);
     res.json({ scholarships, reviews });
@@ -483,7 +604,9 @@ module.exports.createReview = apiEndpoint(async (req, res) => {
 });
 
 module.exports.getRecommendedScholarships = apiEndpoint(async (req, res) => {
-    const userInfo = await UserInfo.findOne({ userID: req.session.user.id }).lean();
+    const userInfo = await UserInfo.findOne({ userID: req.session.user.id })
+        .select("-savedScholarships")
+        .lean();
     if (!userInfo) {
         return res.status(409).json({ error: "Complete your profile to get recommendations." });
     }
@@ -491,55 +614,66 @@ module.exports.getRecommendedScholarships = apiEndpoint(async (req, res) => {
         return res.status(409).json({ error: "Enable recommendations in your profile first." });
     }
 
-    const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const conditions = [];
     if (userInfo.education?.class) {
         conditions.push({
-            $or: [
-                { Education: { $regex: new RegExp(`^${escapeRegex(userInfo.education.class)}$`, "i") } },
-                { Education: { $regex: /^all$/i } },
-                { Education: null },
-            ],
+            Education: {
+                $in: [userInfo.education.class.toLowerCase(), "all", null],
+            },
         });
     }
     if (userInfo.education?.category) {
         conditions.push({
-            $or: [
-                { Category: { $regex: new RegExp(`^${escapeRegex(userInfo.education.category)}$`, "i") } },
-                { Category: { $regex: /^all$/i } },
-                { Category: null },
-            ],
+            Category: { $in: [userInfo.education.category, "All", null] },
         });
     }
     if (userInfo.state) {
         conditions.push({
-            $or: [
-                { State: { $regex: new RegExp(`^${escapeRegex(userInfo.state)}$`, "i") } },
-                { State: { $regex: /^all$/i } },
-                { State: null },
-            ],
+            State: { $in: [userInfo.state.toLowerCase(), "all", null] },
         });
     }
     if (userInfo.gender) {
         conditions.push({
-            $or: [
-                { Gender: { $regex: new RegExp(`^${escapeRegex(userInfo.gender)}$`, "i") } },
-                { Gender: { $regex: /^both$/i } },
-                { Gender: null },
-            ],
+            Gender: { $in: [userInfo.gender.toLowerCase(), "both", null] },
         });
     }
 
     const query = conditions.length ? { $and: conditions } : {};
-    const scholarships = await Scholarship.find(query)
-        .sort({ Deadline: 1, updatedAt: -1 })
-        .lean();
-    res.json({ scholarships });
+    const options = parsePagination(req.query, {
+        allowedSortFields: ["Deadline", "updatedAt", "Amount"],
+        defaultSortBy: "Deadline",
+        defaultSortOrder: "asc",
+        secondarySort: { updatedAt: -1 },
+    });
+    const result = await paginateQuery({
+        model: Scholarship,
+        filter: query,
+        projection: savedScholarshipProjection,
+        options,
+    });
+    res.json({
+        success: true,
+        scholarships: result.data,
+        pagination: result.pagination,
+    });
 });
 
-module.exports.listAdminScholarships = apiEndpoint(async (_req, res) => {
-    const scholarships = await Scholarship.find({}).sort({ updatedAt: -1 }).lean();
-    res.json({ scholarships });
+module.exports.listAdminScholarships = apiEndpoint(async (req, res) => {
+    const options = parsePagination(req.query, {
+        allowedSortFields: ["updatedAt", "Deadline", "Amount", "title"],
+        defaultSortBy: "updatedAt",
+    });
+    const result = await paginateQuery({
+        model: Scholarship,
+        filter: {},
+        projection: adminScholarshipProjection,
+        options,
+    });
+    res.json({
+        success: true,
+        scholarships: result.data,
+        pagination: result.pagination,
+    });
 });
 
 function scholarshipInput(body, partial = false) {

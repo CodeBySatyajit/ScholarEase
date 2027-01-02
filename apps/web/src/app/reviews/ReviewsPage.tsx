@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { apiRequest, type SessionData } from "@/lib/api";
+import CursorPaginationControls from "@/components/CursorPaginationControls";
+import { apiRequest, type PaginationInfo, type SessionData } from "@/lib/api";
 import styles from "./page.module.css";
 
 interface Review {
@@ -14,32 +15,91 @@ interface Review {
   Name: string;
 }
 
+interface CursorRequest {
+  cursor?: string;
+  direction: "next" | "previous";
+}
+
+const emptyPagination: PaginationInfo = {
+  currentPage: 1,
+  pageSize: 20,
+  totalRecords: 0,
+  totalPages: 0,
+  hasNextPage: false,
+  hasPreviousPage: false,
+};
+
 export default function ReviewsPage() {
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [pagination, setPagination] = useState(emptyPagination);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [cursorRequest, setCursorRequest] = useState<CursorRequest>({
+    direction: "next",
+  });
+  const [reload, setReload] = useState(0);
   const [isSignedIn, setIsSignedIn] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loadedReviewRequest, setLoadedReviewRequest] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [loadError, setLoadError] = useState("");
   const [notice, setNotice] = useState("");
+  const requestKey = `${page}:${pageSize}:${cursorRequest.direction}:${cursorRequest.cursor ?? ""}:${reload}`;
+  const loading = loadedReviewRequest !== requestKey;
+  const visibleLoadError = loading ? "" : loadError;
 
   useEffect(() => {
-    Promise.all([
-      apiRequest<{ reviews: Review[] }>("reviews"),
-      apiRequest<SessionData>("session"),
-    ])
-      .then(([reviewData, session]) => {
-        setReviews(reviewData.reviews);
-        setIsSignedIn(Boolean(session.user));
+    const controller = new AbortController();
+    apiRequest<SessionData>("session", { signal: controller.signal })
+      .then((session) => setIsSignedIn(Boolean(session.user)))
+      .catch((requestError) => {
+        if (!controller.signal.aborted) {
+          setError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Unable to verify your sign-in status.",
+          );
+        }
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      cursorMode: "1",
+      page: String(page),
+      limit: String(pageSize),
+      direction: cursorRequest.direction,
+    });
+    if (cursorRequest.cursor) query.set("cursor", cursorRequest.cursor);
+    apiRequest<{
+      reviews: Review[];
+      pagination: PaginationInfo;
+    }>(`reviews?${query.toString()}`, {
+      signal: controller.signal,
+    })
+      .then((response) => {
+        setReviews(response.reviews);
+        setPagination(response.pagination);
+        setLoadError("");
       })
       .catch((requestError) => {
-        setError(
-          requestError instanceof Error
-            ? requestError.message
-            : "Unable to load reviews.",
-        );
+        if (!controller.signal.aborted) {
+          setLoadError(
+            requestError instanceof Error
+              ? requestError.message
+              : "Unable to load student stories.",
+          );
+        }
       })
-      .finally(() => setLoading(false));
-  }, []);
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoadedReviewRequest(requestKey);
+        }
+      });
+    return () => controller.abort();
+  }, [page, pageSize, cursorRequest, reload, requestKey]);
 
   async function submitReview(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,11 +111,13 @@ export default function ReviewsPage() {
     const payload = Object.fromEntries(formData.entries());
 
     try {
-      const result = await apiRequest<{ review: Review }>("reviews", {
+      await apiRequest<{ review: Review }>("reviews", {
         method: "POST",
         body: JSON.stringify(payload),
       });
-      setReviews((current) => [result.review, ...current]);
+      setPage(1);
+      setCursorRequest({ direction: "next" });
+      setReload((current) => current + 1);
       form.reset();
       setNotice("Thank you. Your story has been submitted.");
     } catch (requestError) {
@@ -140,12 +202,28 @@ export default function ReviewsPage() {
         <div className={styles.listHeader}>
           <div>
             <h2 id="reviews-title">Recent stories</h2>
-            {!loading && !error && <p>{reviews.length} stories</p>}
+            {!loading && !visibleLoadError && (
+              <p>{pagination.totalRecords} stories</p>
+            )}
           </div>
         </div>
+        {visibleLoadError && (
+          <div className={styles.error} role="alert">
+            <p>{visibleLoadError}</p>
+            <button
+              className={styles.retryButton}
+              type="button"
+              onClick={() => setReload((current) => current + 1)}
+            >
+              Try again
+            </button>
+          </div>
+        )}
         {loading ? (
-          <p className={styles.empty}>Loading stories...</p>
-        ) : reviews.length ? (
+          <p className={styles.empty} role="status">
+            Loading stories...
+          </p>
+        ) : !visibleLoadError && reviews.length ? (
           <div className={styles.grid}>
             {reviews.map((review) => (
               <article className={styles.review} key={review._id}>
@@ -166,10 +244,63 @@ export default function ReviewsPage() {
               </article>
             ))}
           </div>
-        ) : (
+        ) : !visibleLoadError ? (
           <p className={styles.empty}>
             No stories yet. Be the first to share your experience.
           </p>
+        ) : null}
+        {!visibleLoadError && (
+          <CursorPaginationControls
+            pagination={pagination}
+            loading={loading}
+            onNavigate={(direction, nextPageSize) => {
+              if (nextPageSize !== pageSize) {
+                setPage(1);
+                setPageSize(nextPageSize);
+                setCursorRequest({ direction: "next" });
+                setPagination((current) => {
+                  const totalPages = Math.ceil(
+                    current.totalRecords / nextPageSize,
+                  );
+                  return {
+                    ...current,
+                    currentPage: 1,
+                    pageSize: nextPageSize,
+                    totalPages,
+                    hasNextPage: totalPages > 1,
+                    hasPreviousPage: false,
+                    nextCursor: undefined,
+                    previousCursor: undefined,
+                  };
+                });
+                return;
+              }
+
+              const cursor = direction === "next"
+                ? pagination.nextCursor
+                : pagination.previousCursor;
+              if (!cursor) return;
+              const nextPage = direction === "next"
+                ? page + 1
+                : Math.max(1, page - 1);
+              setPage(nextPage);
+              setCursorRequest({ cursor, direction });
+              setPagination((current) => {
+                const totalPages = Math.ceil(
+                  current.totalRecords / current.pageSize,
+                );
+                return {
+                  ...current,
+                  currentPage: nextPage,
+                  totalPages,
+                  hasNextPage: nextPage < totalPages,
+                  hasPreviousPage: nextPage > 1,
+                  nextCursor: undefined,
+                  previousCursor: undefined,
+                };
+              });
+            }}
+          />
         )}
       </section>
     </main>

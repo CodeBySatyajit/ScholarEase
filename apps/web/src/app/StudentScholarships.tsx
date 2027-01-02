@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import PaginationControls from "@/components/PaginationControls";
 import { ApiError, apiRequest } from "@/lib/api";
+import type { PaginationInfo } from "@/lib/api";
 import type { ScholarshipRecord } from "@/lib/student";
 import styles from "./StudentScholarships.module.css";
 
@@ -22,18 +24,44 @@ function applicationUrl(value?: string) {
 
 export default function StudentScholarships({ mode }: { mode: ListMode }) {
   const [scholarships, setScholarships] = useState<ScholarshipRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState<PaginationInfo>({
+    currentPage: 1,
+    pageSize: 20,
+    totalRecords: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [reload, setReload] = useState(0);
+  const [loadedRequestKey, setLoadedRequestKey] = useState("");
   const [error, setError] = useState("");
   const [loginRequired, setLoginRequired] = useState(false);
+  const requestKey = `${mode}:${page}:${pageSize}:${reload}`;
+  const loading = loadedRequestKey !== requestKey;
+  const visibleError = loading ? "" : error;
 
   useEffect(() => {
     const endpoint =
       mode === "saved"
         ? "users/me/saved-scholarships"
         : "scholarships/recommended";
-    apiRequest<{ scholarships: ScholarshipRecord[] }>(endpoint)
-      .then((response) => setScholarships(response.scholarships))
+    const controller = new AbortController();
+    apiRequest<{
+      scholarships: ScholarshipRecord[];
+      pagination: PaginationInfo;
+    }>(`${endpoint}?page=${page}&limit=${pageSize}`, {
+      signal: controller.signal,
+    })
+      .then((response) => {
+        setScholarships(response.scholarships);
+        setPagination(response.pagination);
+        setError("");
+        setLoginRequired(false);
+      })
       .catch((requestError) => {
+        if (controller.signal.aborted) return;
         setError(
           requestError instanceof Error
             ? requestError.message
@@ -43,8 +71,13 @@ export default function StudentScholarships({ mode }: { mode: ListMode }) {
           requestError instanceof ApiError && requestError.status === 401,
         );
       })
-      .finally(() => setLoading(false));
-  }, [mode]);
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoadedRequestKey(requestKey);
+        }
+      });
+    return () => controller.abort();
+  }, [mode, page, pageSize, reload, requestKey]);
 
   async function toggleSaved(id: string) {
     setError("");
@@ -53,9 +86,9 @@ export default function StudentScholarships({ mode }: { mode: ListMode }) {
         method: "PUT",
         body: JSON.stringify({}),
       });
-      setScholarships((current) =>
-        mode === "saved" ? current.filter((item) => item._id !== id) : current,
-      );
+      if (mode === "saved") {
+        setReload((value) => value + 1);
+      }
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -82,12 +115,20 @@ export default function StudentScholarships({ mode }: { mode: ListMode }) {
         <Link href="/scholarships">Browse all scholarships</Link>
       </header>
 
-      {error && (
+      {visibleError && (
         <div className={styles.message} role="alert">
-          <p>{error}</p>
+          <p>{visibleError}</p>
           {loginRequired && <Link href="/login">Sign in</Link>}
           {mode === "recommended" && !loginRequired && (
             <Link href="/profile">Review your recommendation settings</Link>
+          )}
+          {!loginRequired && (
+            <button
+              type="button"
+              onClick={() => setReload((value) => value + 1)}
+            >
+              Try again
+            </button>
           )}
         </div>
       )}
@@ -165,6 +206,29 @@ export default function StudentScholarships({ mode }: { mode: ListMode }) {
           </Link>
         </div>
       ) : null}
+      {!error && (
+        <PaginationControls
+          pagination={pagination}
+          loading={loading}
+          onNavigate={(nextPage, nextPageSize) => {
+            setPage(nextPage);
+            setPageSize(nextPageSize);
+            setPagination((current) => {
+              const totalPages = Math.ceil(
+                current.totalRecords / nextPageSize,
+              );
+              return {
+                ...current,
+                currentPage: nextPage,
+                pageSize: nextPageSize,
+                totalPages,
+                hasNextPage: nextPage < totalPages,
+                hasPreviousPage: nextPage > 1,
+              };
+            });
+          }}
+        />
+      )}
     </main>
   );
 }

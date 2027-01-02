@@ -2,24 +2,48 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import PaginationControls from "@/components/PaginationControls";
 import { ApiError, apiRequest } from "@/lib/api";
+import type { PaginationInfo } from "@/lib/api";
 import type { ScholarshipRecord } from "@/lib/student";
 import styles from "./AdminDashboard.module.css";
 
 export default function AdminDashboard() {
   const [scholarships, setScholarships] = useState<ScholarshipRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [pagination, setPagination] = useState<PaginationInfo>({
+    currentPage: 1,
+    pageSize: 20,
+    totalRecords: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  const [reload, setReload] = useState(0);
+  const [loadedRequestKey, setLoadedRequestKey] = useState("");
   const [error, setError] = useState("");
   const [loginRequired, setLoginRequired] = useState(false);
+  const requestKey = `${page}:${pageSize}:${reload}`;
+  const loading = loadedRequestKey !== requestKey;
+  const visibleError = loading ? "" : error;
 
   useEffect(() => {
-    let active = true;
-    apiRequest<{ scholarships: ScholarshipRecord[] }>("admin/scholarships")
+    const controller = new AbortController();
+    apiRequest<{
+      scholarships: ScholarshipRecord[];
+      pagination: PaginationInfo;
+    }>(`admin/scholarships?page=${page}&limit=${pageSize}`, {
+      signal: controller.signal,
+    })
       .then((response) => {
-        if (active) setScholarships(response.scholarships);
+        setScholarships(response.scholarships);
+        setPagination(response.pagination);
+        setError("");
+        setLoginRequired(false);
       })
       .catch((requestError) => {
-        if (!active) return;
+        if (controller.signal.aborted) return;
         setError(
           requestError instanceof Error
             ? requestError.message
@@ -30,12 +54,12 @@ export default function AdminDashboard() {
         );
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoadedRequestKey(requestKey);
+        }
       });
-    return () => {
-      active = false;
-    };
-  }, []);
+    return () => controller.abort();
+  }, [page, pageSize, reload, requestKey]);
 
   async function deleteScholarship(item: ScholarshipRecord) {
     if (!window.confirm(`Delete "${item.title}"? This cannot be undone.`)) {
@@ -44,9 +68,7 @@ export default function AdminDashboard() {
     setError("");
     try {
       await apiRequest(`admin/scholarships/${item._id}`, { method: "DELETE" });
-      setScholarships((current) =>
-        current.filter((scholarship) => scholarship._id !== item._id),
-      );
+      setReload((value) => value + 1);
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -69,17 +91,25 @@ export default function AdminDashboard() {
         </Link>
       </header>
 
-      {error && (
+      {visibleError && (
         <div className={styles.message} role="alert">
-          <p>{error}</p>
+          <p>{visibleError}</p>
           {loginRequired && <Link href="/admin/login">Admin sign in</Link>}
+          {!loginRequired && (
+            <button
+              type="button"
+              onClick={() => setReload((value) => value + 1)}
+            >
+              Try again
+            </button>
+          )}
         </div>
       )}
 
       <section className={styles.tablePanel} aria-labelledby="list-title">
         <div className={styles.tableHeader}>
           <h2 id="list-title">All scholarships</h2>
-          {!loading && !error && <span>{scholarships.length} total</span>}
+          {!loading && !error && <span>{pagination.totalRecords} total</span>}
         </div>
         {loading ? (
           <p className={styles.empty}>Loading scholarship records...</p>
@@ -141,6 +171,29 @@ export default function AdminDashboard() {
           </div>
         ) : null}
       </section>
+      {!visibleError && (
+        <PaginationControls
+          pagination={pagination}
+          loading={loading}
+          onNavigate={(nextPage, nextPageSize) => {
+            setPage(nextPage);
+            setPageSize(nextPageSize);
+            setPagination((current) => {
+              const totalPages = Math.ceil(
+                current.totalRecords / nextPageSize,
+              );
+              return {
+                ...current,
+                currentPage: nextPage,
+                pageSize: nextPageSize,
+                totalPages,
+                hasNextPage: nextPage < totalPages,
+                hasPreviousPage: nextPage > 1,
+              };
+            });
+          }}
+        />
+      )}
     </main>
   );
 }
