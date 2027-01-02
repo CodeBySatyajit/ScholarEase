@@ -181,6 +181,18 @@
   margin: 0 0 0.6rem;
 }
 
+.message button {
+  min-height: 2.4rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #e5e3f7;
+  border-radius: 8px;
+  color: #514bbd;
+  background: #f7f6ff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .status {
   color: #6b7085;
 }

@@ -145,6 +145,18 @@
   background: #fff5f5;
 }
 
+.retryButton {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid #e5e3f7;
+  border-radius: 8px;
+  color: #514bbd;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 .success {
   border: 1px solid #cfe9da;
   color: #24653f;

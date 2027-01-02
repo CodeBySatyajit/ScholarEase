@@ -7,6 +7,7 @@ const mongoose = require("mongoose");
 const session = require("express-session");
 const passport = require("passport");
 const MongoStore = require("connect-mongo").default;
+const Scholarship = require("./models/scholarship.js");
 const authRouter = require("./routes/auth.js");
 const apiRouter = require("./routes/api.js");
 
@@ -35,6 +36,28 @@ async function main() {
     serverSelectionTimeoutMS: 5000,
     autoIndex: false,
   });
+
+  let existingIndexes;
+  try {
+    existingIndexes = await Scholarship.collection.indexes();
+  } catch (error) {
+    if (error.code !== 26) {
+      throw error;
+    }
+    existingIndexes = [];
+  }
+  const existingIndexNames = new Set(existingIndexes.map(({ name }) => name));
+  const requiredIndexNames = Scholarship.schema.indexes()
+    .map(([, options]) => options.name)
+    .filter(Boolean);
+  const missingIndexNames = requiredIndexNames.filter(
+    (name) => !existingIndexNames.has(name),
+  );
+  if (missingIndexNames.length) {
+    throw new Error(
+      `Scholarship indexes are missing: ${missingIndexNames.join(", ")}. Run npm run db:ensure-indexes before starting the API.`,
+    );
+  }
 
   const store = MongoStore.create({
     client: mongoose.connection.getClient(),

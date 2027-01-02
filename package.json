@@ -5,7 +5,8 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "node --watch app.js"
+    "dev": "node --watch app.js",
+    "db:ensure-indexes": "node scripts/ensureScholarshipIndexes.js"
   },
   "author": "\"Satyajit Gaikwad\"",
   "license": "ISC",

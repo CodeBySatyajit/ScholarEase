@@ -165,6 +165,52 @@ Change the password immediately after setup and never use these default credenti
 - Student recommendations: `/api/v1/scholarships/recommended`
 - Admin auth and scholarship CRUD: `/api/v1/admin/*`
 
+## Server-side pagination
+
+Scholarship browse, recommendations, saved scholarships, admin listings, and
+reviews return only the requested database page. Page-number lists accept
+`page` and `limit` (`10`, `20`, `50`, or `100`), plus allowlisted `sortBy` and
+`sortOrder` values where sorting is supported. Filters and full-text search are
+applied in MongoDB before `skip` and `limit`. Responses retain their existing
+collection key and include pagination metadata:
+
+```json
+{
+  "success": true,
+  "scholarships": [],
+  "pagination": {
+    "currentPage": 1,
+    "pageSize": 20,
+    "totalRecords": 100000,
+    "totalPages": 5000,
+    "hasNextPage": true,
+    "hasPreviousPage": false
+  }
+}
+```
+
+The reviews feed uses `_id` keyset pagination through `cursorMode=1`; the
+browser requests the next or previous boundary cursor rather than scanning a
+deep offset. Page-number screens use offset pagination to preserve direct page
+navigation. Scholarship cards request full details only when opened.
+
+Scholarship queries rely on named indexes declared in
+[`models/scholarship.js`](./models/scholarship.js). Because Express disables
+Mongoose `autoIndex`, create these indexes once against the configured
+`MONGO_URL` before starting the updated API:
+
+```bash
+npm run db:ensure-indexes -- --dry-run
+npm run db:ensure-indexes
+```
+
+The API checks that the required scholarship indexes exist at startup and fails
+with the missing names if the migration has not been applied. Run index builds
+during a low-traffic deployment window for a large existing collection. Saved
+scholarship IDs remain embedded in `UserInfo`; their API reads are sliced in
+MongoDB, but extremely large per-user saved lists would eventually warrant a
+separate relationship collection.
+
 ## Production
 
 Set `NODE_ENV=production`, `MONGO_URL`, `SECRET`, and `WEB_ORIGIN` for Express. Configure the OAuth callback with Google and your production frontend origin. Build and start Next.js with its API origin set:
@@ -184,6 +230,12 @@ Run the frontend checks from `apps/web`:
 ```bash
 npm run lint
 npm run build
+```
+
+Run the backend pagination and query tests from the repository root:
+
+```bash
+npm test
 ```
 
 Production builds require `SCHOLAREASE_API_URL`. Verify local API/session connectivity and the student/admin workflows after configuring MongoDB.

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import ScholarshipCard, { type Scholarship } from "./ScholarshipCard";
-import styles from "./page.module.css";
+import type { PaginationInfo } from "@/lib/api";
+import { type Scholarship } from "./ScholarshipCard";
+import ScholarshipSearchBrowser from "./ScholarshipSearchBrowser";
 
 export const metadata: Metadata = {
   title: "Browse Scholarships",
@@ -21,6 +21,8 @@ const filterKeys = [
 
 type FilterKey = (typeof filterKeys)[number];
 type SearchParams = Record<string, string | string[] | undefined>;
+const pageSizeOptions = [10, 20, 50, 100];
+const sortFields = ["updatedAt", "Deadline", "Amount", "title"] as const;
 
 const educationLevels = [
   "Class 1",
@@ -123,6 +125,36 @@ function getFilters(searchParams: SearchParams): Partial<Record<FilterKey, strin
   return filters;
 }
 
+function getStringParam(searchParams: SearchParams, key: string, fallback: string) {
+  const value = searchParams[key];
+  return typeof value === "string" ? value : fallback;
+}
+
+function getRequestedPage(searchParams: SearchParams) {
+  const value = searchParams.page;
+  if (typeof value !== "string") return 1;
+
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+}
+
+function getPageSize(searchParams: SearchParams) {
+  const value = Number(getStringParam(searchParams, "limit", "20"));
+  return pageSizeOptions.includes(value) ? value : 20;
+}
+
+function getSortParams(searchParams: SearchParams) {
+  const requestedSort = getStringParam(searchParams, "sortBy", "updatedAt");
+  return {
+    sortBy: sortFields.includes(requestedSort as (typeof sortFields)[number])
+      ? requestedSort
+      : "updatedAt",
+    sortOrder: getStringParam(searchParams, "sortOrder", "desc") === "asc"
+      ? "asc"
+      : "desc",
+  };
+}
+
 function isScholarship(value: unknown): value is Scholarship {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -133,29 +165,51 @@ function isScholarship(value: unknown): value is Scholarship {
     typeof item.title === "string" &&
     typeof item.type === "string" &&
     typeof item.Amount === "number" &&
-    typeof item.About === "string" &&
-    typeof item.Eligibility === "string" &&
     typeof item.Deadline === "string" &&
-    typeof item.Benefits === "string" &&
-    typeof item.Region === "string" &&
-    typeof item.Documents === "string" &&
-    typeof item.ApplyLink === "string"
+    typeof item.Eligibility === "string"
+  );
+}
+
+function isPaginationInfo(value: unknown): value is PaginationInfo {
+  if (typeof value !== "object" || value === null) return false;
+  const pagination = value as Record<string, unknown>;
+  return (
+    Number.isSafeInteger(pagination.currentPage) &&
+    Number.isSafeInteger(pagination.pageSize) &&
+    Number.isSafeInteger(pagination.totalRecords) &&
+    Number.isSafeInteger(pagination.totalPages) &&
+    typeof pagination.hasNextPage === "boolean" &&
+    typeof pagination.hasPreviousPage === "boolean"
   );
 }
 
 function isScholarshipResponse(
   value: unknown,
-): value is { scholarships: Scholarship[] } {
-  if (typeof value !== "object" || value === null || !("scholarships" in value)) {
+): value is { scholarships: Scholarship[]; pagination: PaginationInfo } {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("success" in value) ||
+    value.success !== true ||
+    !("scholarships" in value) ||
+    !("pagination" in value)
+  ) {
     return false;
   }
   return (
     Array.isArray(value.scholarships) &&
-    value.scholarships.every(isScholarship)
+    value.scholarships.every(isScholarship) &&
+    isPaginationInfo(value.pagination)
   );
 }
 
-async function loadScholarships(filters: Partial<Record<FilterKey, string>>) {
+async function loadScholarships(
+  filters: Partial<Record<FilterKey, string>>,
+  page: number,
+  pageSize: number,
+  sortBy: string,
+  sortOrder: string,
+) {
   const apiOrigin =
     process.env.SCHOLAREASE_API_URL ??
     (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
@@ -171,157 +225,83 @@ async function loadScholarships(filters: Partial<Record<FilterKey, string>>) {
       query.set(key, value);
     }
   }
+  query.set("page", String(page));
+  query.set("limit", String(pageSize));
+  query.set("sortBy", sortBy);
+  query.set("sortOrder", sortOrder);
 
   const response = await fetch(
-    `${apiOrigin.replace(/\/+$/, "")}/api/v1/scholarships?${query}`,
+    `${apiOrigin.replace(/\/+$/, "")}/api/v1/scholarships?${query.toString()}`,
     { cache: "no-store" },
   );
   if (!response.ok) {
-    throw new Error(`Scholarship API returned ${response.status}.`);
+    const payload: unknown = await response.json();
+    const message =
+      typeof payload === "object" &&
+      payload !== null &&
+      "error" in payload &&
+      typeof payload.error === "string"
+        ? payload.error
+        : `Scholarship API returned ${response.status}.`;
+    throw new Error(message);
   }
 
   const payload: unknown = await response.json();
   if (!isScholarshipResponse(payload)) {
     throw new Error("Scholarship API returned an invalid response.");
   }
-  return payload.scholarships;
+  return payload;
 }
 
 export default async function ScholarshipsPage({
   searchParams,
 }: PageProps<"/scholarships">) {
-  const filters = getFilters(await searchParams);
-  let scholarships: Scholarship[] = [];
+  const params = await searchParams;
+  const filters = getFilters(params);
+  const requestedPage = getRequestedPage(params);
+  const pageSize = getPageSize(params);
+  const { sortBy, sortOrder } = getSortParams(params);
+  let pageData: { scholarships: Scholarship[]; pagination: PaginationInfo } | null =
+    null;
   let loadError = false;
+  let loadErrorMessage = "";
 
   try {
-    scholarships = await loadScholarships(filters);
+    pageData = await loadScholarships(
+      filters,
+      requestedPage,
+      pageSize,
+      sortBy,
+      sortOrder,
+    );
   } catch (error) {
     console.error("Could not load the scholarship browser page.", error);
+    loadErrorMessage =
+      error instanceof Error ? error.message : "Unable to load scholarships.";
     loadError = true;
   }
 
+  const scholarships = pageData?.scholarships ?? [];
+  const pagination = pageData?.pagination ?? {
+    currentPage: 1,
+    pageSize,
+    totalRecords: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  };
   return (
-    <main className={styles.page}>
-      <h1 className={styles.visuallyHidden}>Browse scholarships</h1>
-      <div className={styles.layout}>
-        <aside className={styles.filterPanel} aria-labelledby="filter-title">
-          <h2 id="filter-title">Filter</h2>
-          <form action="/scholarships" method="get">
-            <input type="hidden" name="keyword" value={filters.keyword ?? ""} />
-
-            <label className={styles.filterField}>
-              <span>Education level</span>
-              <select name="classLevel" defaultValue={filters.classLevel ?? ""}>
-                <option value="">All</option>
-                {educationLevels.map((level) => (
-                  <option key={level} value={level}>
-                    {level}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Scholarship type</span>
-              <select name="type" defaultValue={filters.type ?? ""}>
-                <option value="">All</option>
-                <option value="Government">Government</option>
-                <option value="Private">Private</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Gender</span>
-              <select name="gender" defaultValue={filters.gender ?? ""}>
-                <option value="">All</option>
-                <option value="Female">Female</option>
-                <option value="Both">General</option>
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>State</span>
-              <select name="state" defaultValue={filters.state ?? ""}>
-                <option value="">All</option>
-                {states.map((state) => (
-                  <option key={state} value={state}>
-                    {state}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Category</span>
-              <select name="category" defaultValue={filters.category ?? ""}>
-                <option value="">All</option>
-                {categories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.filterField}>
-              <span>Course category</span>
-              <select
-                name="courseCategory"
-                defaultValue={filters.courseCategory ?? ""}
-              >
-                <option value="">All</option>
-                {courseCategories.map((course) => (
-                  <option key={course} value={course}>
-                    {course}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <button className={styles.filterButton} type="submit">
-              Apply Filters
-            </button>
-            <Link className={styles.clearButton} href="/scholarships">
-              Clear Filters
-            </Link>
-          </form>
-        </aside>
-
-        <section className={styles.results} aria-labelledby="results-title">
-          <h2 className={styles.visuallyHidden} id="results-title">
-            Scholarship opportunities
-          </h2>
-
-          {loadError ? (
-            <div className={styles.message} role="alert">
-              <h3>Scholarships are temporarily unavailable</h3>
-              <p>
-                Please try again later. If you manage this site, confirm that
-                the Express API is running and `SCHOLAREASE_API_URL` is set.
-              </p>
-            </div>
-          ) : scholarships.length > 0 ? (
-            <div className={styles.cardList}>
-              {scholarships.map((scholarship) => (
-                <ScholarshipCard
-                  key={scholarship._id}
-                  scholarship={scholarship}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className={styles.message}>
-              <h3>No scholarships found</h3>
-              <p>
-                Try changing your search or removing one or more filters.
-              </p>
-              <Link href="/scholarships">Clear all filters</Link>
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
+    <ScholarshipSearchBrowser
+      initialScholarships={scholarships}
+      initialPagination={pagination}
+      initialFilters={filters}
+      initialSortBy={sortBy}
+      initialSortOrder={sortOrder}
+      initialError={loadError ? loadErrorMessage : ""}
+      educationLevels={educationLevels}
+      states={states}
+      categories={categories}
+      courseCategories={courseCategories}
+    />
   );
 }

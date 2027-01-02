@@ -94,5 +94,55 @@ const scholarshipSchema = new Schema({
 
 }, { timestamps: true });
 
+scholarshipSchema.index(
+    { updatedAt: -1, _id: -1 },
+    { name: "scholarships_updatedAt_id" },
+);
+scholarshipSchema.index(
+    { Deadline: 1, _id: 1 },
+    { name: "scholarships_deadline_id" },
+);
+scholarshipSchema.index(
+    { Deadline: 1, updatedAt: -1, _id: 1 },
+    { name: "scholarships_deadline_updatedAt_id" },
+);
+scholarshipSchema.index(
+    { Amount: 1, _id: 1 },
+    { name: "scholarships_amount_id" },
+);
+scholarshipSchema.index(
+    { title: 1, _id: 1 },
+    { name: "scholarships_title_id" },
+);
+
+for (const field of [
+    "Education",
+    "Gender",
+    "State",
+    "Category",
+    "CourseCategory",
+    "type",
+]) {
+    scholarshipSchema.index(
+        { [field]: 1, updatedAt: -1, _id: -1 },
+        { name: `scholarships_${field}_updatedAt_id` },
+    );
+}
+
+scholarshipSchema.index(
+    {
+        title: "text",
+        Eligibility: "text",
+        About: "text",
+        Benefits: "text",
+        Documents: "text",
+        Region: "text",
+        CourseCategory: "text",
+        type: "text",
+        Gender: "text",
+        Note: "text",
+    },
+    { name: "scholarships_text_search", default_language: "none" },
+);
 
 module.exports = mongoose.model('Scholarship', scholarshipSchema);

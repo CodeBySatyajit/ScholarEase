@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import { apiRequest } from "@/lib/api";
 import SaveScholarshipButton from "@/components/SaveScholarshipButton";
 import styles from "./ScholarshipCard.module.css";
 
@@ -10,13 +11,13 @@ export interface Scholarship {
   title: string;
   type: string;
   Amount: number;
-  About: string;
   Eligibility: string;
   Deadline: string;
-  Benefits: string;
-  Region: string;
-  Documents: string;
-  ApplyLink: string;
+  About?: string;
+  Benefits?: string;
+  Region?: string;
+  Documents?: string;
+  ApplyLink?: string;
   Gender?: string;
   Category?: string;
   CourseCategory?: string;
@@ -40,7 +41,8 @@ function formatDeadline(deadline: string) {
   }).format(date);
 }
 
-function getApplicationUrl(value: string) {
+function getApplicationUrl(value?: string) {
+  if (!value) return undefined;
   try {
     const url = new URL(value);
     return url.protocol === "https:" || url.protocol === "http:"
@@ -70,7 +72,53 @@ export default function ScholarshipCard({
   showSave?: boolean;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const applyUrl = getApplicationUrl(scholarship.ApplyLink);
+  const requestRef = useRef<AbortController | null>(null);
+  const [details, setDetails] = useState(scholarship);
+  const [loadingDetails, setLoadingDetails] = useState(false);
+  const [detailsError, setDetailsError] = useState("");
+  const applyUrl = getApplicationUrl(details.ApplyLink);
+
+  useEffect(() => () => requestRef.current?.abort(), []);
+
+  async function loadDetails() {
+    if (details.About !== undefined) return;
+    requestRef.current?.abort();
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setLoadingDetails(true);
+    setDetailsError("");
+    try {
+      const response = await apiRequest<{ scholarship: Scholarship }>(
+        `scholarships/${scholarship._id}`,
+        { signal: controller.signal },
+      );
+      setDetails(response.scholarship);
+    } catch (error) {
+      if (!controller.signal.aborted) {
+        setDetailsError(
+          error instanceof Error
+            ? error.message
+            : "Could not load scholarship details.",
+        );
+      }
+    } finally {
+      if (!controller.signal.aborted) {
+        setLoadingDetails(false);
+      }
+    }
+  }
+
+  function openDetails() {
+    dialogRef.current?.showModal();
+    void loadDetails();
+  }
+
+  function closeDetails() {
+    requestRef.current?.abort();
+    requestRef.current = null;
+    setLoadingDetails(false);
+    dialogRef.current?.close();
+  }
 
   return (
     <>
@@ -111,7 +159,7 @@ export default function ScholarshipCard({
         <button
           className={styles.applyButton}
           type="button"
-          onClick={() => dialogRef.current?.showModal()}
+          onClick={openDetails}
         >
           Apply Now
         </button>
@@ -123,8 +171,13 @@ export default function ScholarshipCard({
         aria-labelledby={`scholarship-title-${scholarship._id}`}
         onClick={(event) => {
           if (event.target === event.currentTarget) {
-            dialogRef.current?.close();
+            closeDetails();
           }
+        }}
+        onClose={() => {
+          requestRef.current?.abort();
+          requestRef.current = null;
+          setLoadingDetails(false);
         }}
       >
         <header className={styles.dialogHeader}>
@@ -135,33 +188,46 @@ export default function ScholarshipCard({
             className={styles.closeButton}
             type="button"
             aria-label="Close scholarship details"
-            onClick={() => dialogRef.current?.close()}
+            onClick={closeDetails}
           >
             ×
           </button>
         </header>
 
         <div className={styles.dialogContent}>
-          <div className={styles.dialogFacts}>
-            <Detail label="Type">{scholarship.type}</Detail>
-            <Detail label="Amount">₹{formatAmount(scholarship.Amount)}</Detail>
-            <Detail label="Deadline">{formatDeadline(scholarship.Deadline)}</Detail>
-            <Detail label="Region">{scholarship.Region}</Detail>
-            <Detail label="About">{scholarship.About}</Detail>
-            <Detail label="Eligibility">{scholarship.Eligibility}</Detail>
-            <Detail label="Benefits">{scholarship.Benefits}</Detail>
-            <Detail label="Education">{scholarship.Education ?? ""}</Detail>
-            <Detail label="Required documents">{scholarship.Documents}</Detail>
-            <Detail label="Gender">{scholarship.Gender ?? ""}</Detail>
-            <Detail label="Category">{scholarship.Category ?? ""}</Detail>
-            <Detail label="Course category">
-              {scholarship.CourseCategory ?? ""}
-            </Detail>
-            <Detail label="State">{scholarship.State ?? ""}</Detail>
-            {scholarship.Note && (
-              <Detail label="Additional note">{scholarship.Note}</Detail>
-            )}
-          </div>
+          {loadingDetails ? (
+            <p role="status">Loading scholarship details...</p>
+          ) : detailsError ? (
+            <div role="alert">
+              <p>{detailsError}</p>
+              <button type="button" onClick={() => void loadDetails()}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <div className={styles.dialogFacts}>
+              <Detail label="Type">{details.type}</Detail>
+              <Detail label="Amount">₹{formatAmount(details.Amount)}</Detail>
+              <Detail label="Deadline">
+                {formatDeadline(details.Deadline)}
+              </Detail>
+              <Detail label="Region">{details.Region}</Detail>
+              <Detail label="About">{details.About}</Detail>
+              <Detail label="Eligibility">{details.Eligibility}</Detail>
+              <Detail label="Benefits">{details.Benefits}</Detail>
+              <Detail label="Education">{details.Education ?? ""}</Detail>
+              <Detail label="Required documents">{details.Documents}</Detail>
+              <Detail label="Gender">{details.Gender ?? ""}</Detail>
+              <Detail label="Category">{details.Category ?? ""}</Detail>
+              <Detail label="Course category">
+                {details.CourseCategory ?? ""}
+              </Detail>
+              <Detail label="State">{details.State ?? ""}</Detail>
+              {details.Note && (
+                <Detail label="Additional note">{details.Note}</Detail>
+              )}
+            </div>
+          )}
         </div>
 
         <footer className={styles.dialogActions}>
@@ -172,16 +238,16 @@ export default function ScholarshipCard({
               if (applyUrl) {
                 window.open(applyUrl, "_blank", "noopener,noreferrer");
               }
-              dialogRef.current?.close();
+              closeDetails();
             }}
-            disabled={!applyUrl}
+            disabled={!applyUrl || loadingDetails}
           >
             Apply Now
           </button>
           <button
             className={styles.cancelButton}
             type="button"
-            onClick={() => dialogRef.current?.close()}
+            onClick={closeDetails}
           >
             Cancel
           </button>
