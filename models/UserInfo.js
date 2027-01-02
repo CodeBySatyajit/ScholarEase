@@ -123,6 +123,6 @@ userInfoSchema.pre('save', function() {
     this.updatedAt = Date.now();
 });
 
-const UserInfo = mongoose.model('UserInfo', userInfoSchema);
+const UserInfo = mongoose.models.UserInfo || mongoose.model('UserInfo', userInfoSchema);
 
 module.exports = UserInfo;

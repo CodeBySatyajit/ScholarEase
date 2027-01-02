@@ -4,9 +4,17 @@
   "description": "Scholarship discovery platform",
   "main": "app.js",
   "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node app.js",
-    "dev": "node --watch app.js",
-    "db:ensure-indexes": "node scripts/ensureScholarshipIndexes.js"
+    "dev": "npm run build && node --watch app.js",
+    "db:ensure-indexes": "node scripts/ensureScholarshipIndexes.js",
+    "db:ensure-search-indexes": "npm run build && node dist/infrastructure/mongodb/search-indexes/deploy.js",
+    "worker:search-sync": "npm run build && node dist/workers/search-sync.worker.js",
+    "worker:embeddings": "npm run build && node dist/workers/embedding.worker.js",
+    "test": "vitest run",
+    "test:benchmark": "npx tsx tests/benchmark/search-latency.ts",
+    "test:e2e": "npx tsx tests/e2e/search.e2e.ts"
   },
   "author": "\"Satyajit Gaikwad\"",
   "license": "ISC",
@@ -15,10 +23,22 @@
     "connect-mongo": "^6.0.0",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.18.2",
     "joi": "^18.0.2",
     "mongoose": "^9.0.2",
     "passport": "^0.7.0",
-    "passport-google-oauth20": "^2.0.0"
+    "passport-google-oauth20": "^2.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/supertest": "^7.2.1",
+    "playwright-core": "^1.66.1",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
   }
 }

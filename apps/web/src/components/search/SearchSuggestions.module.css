@@ -1,0 +1,129 @@
+.dropdown {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.45rem);
+  right: 0;
+  left: 0;
+  overflow: hidden;
+  border: 1px solid #dfe3ef;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 20px 44px rgb(15 23 42 / 14%),
+    0 4px 12px rgb(79 70 229 / 8%);
+}
+
+.status {
+  padding: 0.9rem 1rem;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.list {
+  margin: 0;
+  padding: 0.35rem;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.item:hover,
+.active {
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+}
+
+.itemTitle {
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.hit {
+  padding: 0 0.12rem;
+  border-radius: 4px;
+  color: #4338ca;
+  background: #e0e7ff;
+  font-weight: 700;
+}
+
+.itemMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: #64748b;
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.badge {
+  padding: 0.12rem 0.48rem;
+  border-radius: 999px;
+  color: #4c1d95;
+  background: #ede9fe;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.capitalize {
+  text-transform: capitalize;
+}
+
+.amount {
+  margin-left: auto;
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.quickFooter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.6rem 0.85rem;
+  border-top: 1px solid #eef0f6;
+  background: #fafbfe;
+}
+
+.quickGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.quickLabel {
+  color: #64748b;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.quickChip {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid #dfe3ef;
+  border-radius: 999px;
+  color: #334155;
+  background: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.quickChip:hover {
+  border-color: #818cf8;
+  color: #4338ca;
+  background: #eef2ff;
+}

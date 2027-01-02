@@ -19,9 +19,14 @@
 .layout {
   display: grid;
   max-width: 1280px;
-  grid-template-columns: 260px minmax(0, 1fr);
+  grid-template-columns: 296px minmax(0, 1fr);
   align-items: start;
   gap: 2rem;
+  margin: 0 auto;
+}
+
+.shell {
+  max-width: 1280px;
   margin: 0 auto;
 }
 
@@ -300,7 +305,7 @@
   outline-offset: 3px;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 860px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);
   }

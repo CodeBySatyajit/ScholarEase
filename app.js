@@ -10,6 +10,8 @@ const MongoStore = require("connect-mongo").default;
 const Scholarship = require("./models/scholarship.js");
 const authRouter = require("./routes/auth.js");
 const apiRouter = require("./routes/api.js");
+const { getSearchConfig } = require("./dist/modules/search/config/search.config.js");
+const { SearchSyncWorker } = require("./dist/workers/search-sync.worker.js");
 
 require("./config/passport.js");
 
@@ -111,9 +113,29 @@ async function main() {
   });
 
   console.log("Connected to MongoDB");
-  app.listen(port, () => {
+
+  const searchConfig = getSearchConfig();
+  let searchSyncWorker = null;
+  if (searchConfig.worker.inlineEnabled) {
+    searchSyncWorker = new SearchSyncWorker({ runInlineEmbeddingWorker: true });
+    await searchSyncWorker.start();
+    console.log("Background SearchSync & Embedding workers active.");
+  }
+
+  const server = app.listen(port, () => {
     console.log(`ScholarEase API is running on http://localhost:${port}`);
   });
+
+  const gracefulShutdown = async () => {
+    if (searchSyncWorker) {
+      await searchSyncWorker.stop().catch(() => {});
+    }
+    server.close(() => {
+      void mongoose.disconnect().finally(() => process.exit(0));
+    });
+  };
+  process.once("SIGINT", () => void gracefulShutdown());
+  process.once("SIGTERM", () => void gracefulShutdown());
 }
 
 main().catch(async (error) => {

@@ -67,18 +67,6 @@ export default function SiteNav() {
         <Link href="/contact">Contact</Link>
         <Link href="/faq">FAQ</Link>
         <Link href="/about">About</Link>
-        <form className={styles.search} action="/scholarships" method="get">
-          <label className={styles.visuallyHidden} htmlFor="nav-scholarship-search">
-            Search scholarships
-          </label>
-          <span aria-hidden="true">⌕</span>
-          <input
-            id="nav-scholarship-search"
-            type="search"
-            name="keyword"
-            placeholder="Search scholarships..."
-          />
-        </form>
         {session?.user ? (
           <>
             <div className={styles.account}>

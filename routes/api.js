@@ -2,8 +2,11 @@ const express = require("express");
 const ApiController = require("../controllers/api.js");
 const ScholarshipApiController = require("../controllers/scholarshipApi.js");
 const { requireAdmin, requireUser, requireWebOrigin } = require("../middleware/apiAuth.js");
+const { createSearchRouter } = require("../dist/modules/search/routes/search.routes.js");
 
 const router = express.Router();
+
+router.use(createSearchRouter({ requireAdmin, requireWebOrigin }));
 
 router.get("/api/v1/session", ApiController.getSession);
 router.get("/api/v1/scholarships", ScholarshipApiController.listScholarships);

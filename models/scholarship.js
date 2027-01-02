@@ -90,6 +90,38 @@ const scholarshipSchema = new Schema({
     Note: {
         type: String,
         required: false
+    },
+
+    searchNormalizedText: {
+        type: String,
+        required: false,
+        select: false
+    },
+
+    searchEmbedding: {
+        type: [Number],
+        required: false,
+        select: false
+    },
+
+    searchEmbeddingMeta: {
+        type: new Schema({
+            contentHash: { type: String, required: false },
+            version: { type: Number, required: false },
+            provider: { type: String, required: false },
+            model: { type: String, required: false },
+            dimensions: { type: Number, required: false },
+            status: {
+                type: String,
+                enum: ['pending', 'processing', 'ready', 'failed'],
+                required: false
+            },
+            attempts: { type: Number, default: 0 },
+            lastError: { type: String, required: false },
+            embeddedAt: { type: Date, required: false }
+        }, { _id: false }),
+        required: false,
+        select: false
     }
 
 }, { timestamps: true });
@@ -144,5 +176,9 @@ scholarshipSchema.index(
     },
     { name: "scholarships_text_search", default_language: "none" },
 );
+scholarshipSchema.index(
+    { "searchEmbeddingMeta.status": 1, "searchEmbeddingMeta.version": 1, updatedAt: -1 },
+    { name: "scholarships_embedding_sync" },
+);
 
-module.exports = mongoose.model('Scholarship', scholarshipSchema);
+module.exports = mongoose.models.Scholarship || mongoose.model('Scholarship', scholarshipSchema);

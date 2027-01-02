@@ -7,6 +7,16 @@ const {
     scholarshipCardProjection,
     scholarshipDetailsProjection,
 } = require("../utils/scholarshipProjections.js");
+const { getSearchConfig } = require("../dist/modules/search/config/search.config.js");
+const {
+    buildAtlasFilterClauses,
+    buildAtlasSearchOperator,
+    buildAtlasSortSpec,
+} = require("../dist/modules/search/builders/atlas-search.builder.js");
+const {
+    canonicalizeFilters,
+    normalizeQueryText,
+} = require("../dist/modules/search/utils/normalization.js");
 
 const filterKeys = [
     "keyword",
@@ -133,6 +143,88 @@ function buildScholarshipQuery(filters) {
     return query;
 }
 
+function mapLegacySortToAtlas(sortBy, sortOrder, hasKeyword) {
+    if (sortBy === "updatedAt" && hasKeyword) {
+        return { sortBy: "relevance", sortOrder: "desc" };
+    }
+    if (sortBy === "Deadline") return { sortBy: "deadline", sortOrder };
+    if (sortBy === "Amount") return { sortBy: "amount", sortOrder };
+    if (sortBy === "title") return { sortBy: "alphabetical", sortOrder };
+    return { sortBy: "newest", sortOrder };
+}
+
+async function listScholarshipsViaAtlasSearch(reqQuery, options) {
+    const keyword = normalizeQueryText(reqQuery.keyword || "");
+    const filters = canonicalizeFilters({
+        educationLevels: reqQuery.classLevel ? [reqQuery.classLevel] : undefined,
+        genders: reqQuery.gender ? [reqQuery.gender] : undefined,
+        states: reqQuery.state ? [reqQuery.state] : undefined,
+        categories: reqQuery.category ? [reqQuery.category] : undefined,
+        courseCategories: reqQuery.courseCategory ? [reqQuery.courseCategory] : undefined,
+        types: reqQuery.type ? [reqQuery.type] : undefined,
+    });
+    const filterClauses = buildAtlasFilterClauses(filters, {
+        actorType: "anonymous",
+        actorId: null,
+        sessionHash: null,
+    });
+    const { indexes, query: queryConfig } = getSearchConfig();
+    const sortByInput = typeof reqQuery.sortBy === "string" ? reqQuery.sortBy : "updatedAt";
+    const sortOrderInput = reqQuery.sortOrder === "asc" ? "asc" : "desc";
+    const mappedSort = mapLegacySortToAtlas(sortByInput, sortOrderInput, Boolean(keyword));
+    const operator = buildAtlasSearchOperator(keyword, "fuzzy", filterClauses || []);
+    const sort = buildAtlasSortSpec(mappedSort.sortBy, mappedSort.sortOrder);
+
+    const [metaResult, rows] = await Promise.all([
+        Scholarship.collection.aggregate([
+            {
+                $searchMeta: {
+                    index: indexes.searchIndexName,
+                    ...operator,
+                    count: { type: "total" },
+                },
+            },
+        ], { maxTimeMS: queryConfig.defaultTimeoutMs }).toArray(),
+        Scholarship.collection.aggregate([
+            {
+                $search: {
+                    index: indexes.searchIndexName,
+                    ...operator,
+                    sort,
+                },
+            },
+            { $skip: options.skip },
+            { $limit: options.pageSize },
+            {
+                $project: {
+                    _id: 1,
+                    title: 1,
+                    type: 1,
+                    Amount: 1,
+                    Deadline: 1,
+                    Eligibility: 1,
+                },
+            },
+        ], { maxTimeMS: queryConfig.defaultTimeoutMs }).toArray(),
+    ]);
+
+    const totalRecords = metaResult?.[0]?.count?.total ?? 0;
+    const totalPages = Math.ceil(totalRecords / options.pageSize);
+    const currentPage = totalPages === 0 ? 1 : Math.min(options.page, totalPages);
+
+    return {
+        data: rows,
+        pagination: {
+            currentPage,
+            pageSize: options.pageSize,
+            totalRecords,
+            totalPages,
+            hasNextPage: currentPage < totalPages,
+            hasPreviousPage: currentPage > 1,
+        },
+    };
+}
+
 module.exports.listScholarships = async (req, res) => {
     const hasInvalidFilter = filterKeys.some((key) => {
         const value = req.query[key];
@@ -150,12 +242,25 @@ module.exports.listScholarships = async (req, res) => {
             allowedSortFields: scholarshipSortFields,
             defaultSortBy: "updatedAt",
         });
-        const result = await paginateQuery({
-            model: Scholarship,
-            filter: buildScholarshipQuery(req.query),
-            projection: scholarshipCardProjection,
-            options,
-        });
+        const keyword = typeof req.query.keyword === "string" ? req.query.keyword.trim() : "";
+        let result;
+        if (keyword) {
+            // Validate keyword has searchable tokens cleanly before querying Atlas Search
+            const normalized = normalizeQueryText(keyword);
+            if (!normalized.match(/[\p{L}\p{N}-]+/gu)?.length) {
+                return res.status(400).json({
+                    error: "Keyword must contain at least one letter or number.",
+                });
+            }
+            result = await listScholarshipsViaAtlasSearch(req.query, options);
+        } else {
+            result = await paginateQuery({
+                model: Scholarship,
+                filter: buildScholarshipQuery(req.query),
+                projection: scholarshipCardProjection,
+                options,
+            });
+        }
 
         res.json({
             success: true,
