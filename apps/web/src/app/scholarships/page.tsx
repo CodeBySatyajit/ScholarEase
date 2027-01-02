@@ -1,215 +1,125 @@
 import type { Metadata } from "next";
-import type { PaginationInfo } from "@/lib/api";
-import { type Scholarship } from "./ScholarshipCard";
+import {
+  EMPTY_SEARCH_FILTERS,
+  type CursorPaginationMeta,
+  type DeadlineStatusFilter,
+  type FacetSummary,
+  type ResolvedSearchMode,
+  type ScholarshipSearchResult,
+  type SearchFiltersState,
+  type SearchMode,
+  type SearchResponsePayload,
+  type SearchSortBy,
+  type SortOrder,
+} from "@/lib/searchApi";
 import ScholarshipSearchBrowser from "./ScholarshipSearchBrowser";
 
 export const metadata: Metadata = {
-  title: "Browse Scholarships",
+  title: "Browse & Search Scholarships",
   description:
-    "Search and filter scholarship opportunities by education level, state, category, and more.",
+    "Enterprise scholarship discovery with MongoDB Atlas full-text, fuzzy, faceted, and semantic AI hybrid search.",
 };
 
-const filterKeys = [
-  "keyword",
-  "classLevel",
-  "gender",
-  "state",
-  "category",
-  "courseCategory",
-  "type",
-] as const;
-
-type FilterKey = (typeof filterKeys)[number];
 type SearchParams = Record<string, string | string[] | undefined>;
-const pageSizeOptions = [10, 20, 50, 100];
-const sortFields = ["updatedAt", "Deadline", "Amount", "title"] as const;
-
-const educationLevels = [
-  "Class 1",
-  "Class 2",
-  "Class 3",
-  "Class 4",
-  "Class 5",
-  "Class 6",
-  "Class 7",
-  "Class 8",
-  "Class 9",
-  "Class 10",
-  "Class 11",
-  "Class 12",
-  "Diploma",
-  "Graduation",
-  "Post Graduation",
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
+const MODES: SearchMode[] = ["auto", "keyword", "fuzzy", "semantic", "hybrid"];
+const SORT_FIELDS: SearchSortBy[] = [
+  "relevance",
+  "newest",
+  "oldest",
+  "alphabetical",
+  "deadline",
+  "amount",
 ];
 
-const states = [
-  "Andhra Pradesh",
-  "Arunachal Pradesh",
-  "Assam",
-  "Bihar",
-  "Chandigarh",
-  "Chhattisgarh",
-  "Delhi",
-  "Goa",
-  "Gujarat",
-  "Haryana",
-  "Himachal Pradesh",
-  "Jammu and Kashmir",
-  "Jharkhand",
-  "Karnataka",
-  "Kerala",
-  "Ladakh",
-  "Lakshadweep",
-  "Madhya Pradesh",
-  "Maharashtra",
-  "Manipur",
-  "Meghalaya",
-  "Mizoram",
-  "Nagaland",
-  "Odisha",
-  "Puducherry",
-  "Punjab",
-  "Rajasthan",
-  "Sikkim",
-  "Tamil Nadu",
-  "Telangana",
-  "Tripura",
-  "Uttar Pradesh",
-  "Uttarakhand",
-  "West Bengal",
-];
+function firstString(value: string | string[] | undefined): string {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value) && typeof value[0] === "string") return value[0].trim();
+  return "";
+}
 
-const categories = [
-  "General",
-  "Open",
-  "EWS",
-  "OBC",
-  "OBC-NCL",
-  "OBC-CL",
-  "SEBC",
-  "SC",
-  "ST",
-  "VJNT",
-  "NT-A",
-  "NT-B",
-  "NT-C",
-  "NT-D",
-  "SBC",
-  "Minority",
-  "Other",
-  "All",
-];
-
-const courseCategories = [
-  "Engineering",
-  "Medical",
-  "Arts",
-  "Commerce",
-  "Science",
-  "Law",
-  "Management",
-  "IT",
-  "Agriculture",
-  "Other",
-  "All",
-];
-
-function getFilters(searchParams: SearchParams): Partial<Record<FilterKey, string>> {
-  const filters: Partial<Record<FilterKey, string>> = {};
-  for (const key of filterKeys) {
-    const value = searchParams[key];
-    if (typeof value === "string" && value.trim()) {
-      filters[key] = value.trim();
+function listParam(value: string | string[] | undefined): string[] {
+  if (!value) return [];
+  const items = Array.isArray(value) ? value : [value];
+  const out: string[] = [];
+  for (const item of items) {
+    for (const part of item.split(",")) {
+      const trimmed = part.trim();
+      if (trimmed) out.push(trimmed);
     }
   }
-  return filters;
+  return out;
 }
 
-function getStringParam(searchParams: SearchParams, key: string, fallback: string) {
-  const value = searchParams[key];
-  return typeof value === "string" ? value : fallback;
-}
+function parseFilters(params: SearchParams): SearchFiltersState {
+  const rawStatus = firstString(params.status);
+  const status: DeadlineStatusFilter =
+    rawStatus === "active" ||
+    rawStatus === "closing_soon" ||
+    rawStatus === "expired"
+      ? rawStatus
+      : "all";
 
-function getRequestedPage(searchParams: SearchParams) {
-  const value = searchParams.page;
-  if (typeof value !== "string") return 1;
-
-  const page = Number(value);
-  return Number.isSafeInteger(page) && page > 0 ? page : 1;
-}
-
-function getPageSize(searchParams: SearchParams) {
-  const value = Number(getStringParam(searchParams, "limit", "20"));
-  return pageSizeOptions.includes(value) ? value : 20;
-}
-
-function getSortParams(searchParams: SearchParams) {
-  const requestedSort = getStringParam(searchParams, "sortBy", "updatedAt");
   return {
-    sortBy: sortFields.includes(requestedSort as (typeof sortFields)[number])
-      ? requestedSort
-      : "updatedAt",
-    sortOrder: getStringParam(searchParams, "sortOrder", "desc") === "asc"
-      ? "asc"
-      : "desc",
+    ...EMPTY_SEARCH_FILTERS,
+    types: listParam(params.type ?? params.types),
+    categories: listParam(params.category ?? params.categories),
+    courseCategories: listParam(params.courseCategory ?? params.courseCategories),
+    educationLevels: listParam(
+      params.education ?? params.educationLevels ?? params.classLevel,
+    ),
+    genders: listParam(params.gender ?? params.genders),
+    states: listParam(params.state ?? params.states),
+    regions: listParam(params.region ?? params.regions),
+    minAmount: firstString(params.minAmount),
+    maxAmount: firstString(params.maxAmount),
+    deadlineFrom: firstString(params.deadlineFrom),
+    deadlineTo: firstString(params.deadlineTo),
+    status,
+    scope: firstString(params.scope) === "saved" ? "saved" : "public",
   };
 }
 
-function isScholarship(value: unknown): value is Scholarship {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-  const item = value as Record<string, unknown>;
-  return (
-    typeof item._id === "string" &&
-    typeof item.title === "string" &&
-    typeof item.type === "string" &&
-    typeof item.Amount === "number" &&
-    typeof item.Deadline === "string" &&
-    typeof item.Eligibility === "string"
-  );
+function parseMode(params: SearchParams): SearchMode {
+  const raw = firstString(params.mode);
+  return MODES.includes(raw as SearchMode) ? (raw as SearchMode) : "auto";
 }
 
-function isPaginationInfo(value: unknown): value is PaginationInfo {
-  if (typeof value !== "object" || value === null) return false;
-  const pagination = value as Record<string, unknown>;
-  return (
-    Number.isSafeInteger(pagination.currentPage) &&
-    Number.isSafeInteger(pagination.pageSize) &&
-    Number.isSafeInteger(pagination.totalRecords) &&
-    Number.isSafeInteger(pagination.totalPages) &&
-    typeof pagination.hasNextPage === "boolean" &&
-    typeof pagination.hasPreviousPage === "boolean"
-  );
+function parseSort(params: SearchParams, hasQuery: boolean): {
+  sortBy: SearchSortBy;
+  sortOrder: SortOrder;
+} {
+  const rawSort = firstString(params.sortBy);
+  const sortBy: SearchSortBy = SORT_FIELDS.includes(rawSort as SearchSortBy)
+    ? (rawSort as SearchSortBy)
+    : hasQuery
+      ? "relevance"
+      : "newest";
+
+  const rawOrder = firstString(params.sortOrder);
+  const sortOrder: SortOrder =
+    rawOrder === "asc" || rawOrder === "desc"
+      ? rawOrder
+      : sortBy === "oldest" || sortBy === "alphabetical" || sortBy === "deadline"
+        ? "asc"
+        : "desc";
+
+  return { sortBy, sortOrder };
 }
 
-function isScholarshipResponse(
-  value: unknown,
-): value is { scholarships: Scholarship[]; pagination: PaginationInfo } {
-  if (
-    typeof value !== "object" ||
-    value === null ||
-    !("success" in value) ||
-    value.success !== true ||
-    !("scholarships" in value) ||
-    !("pagination" in value)
-  ) {
-    return false;
-  }
-  return (
-    Array.isArray(value.scholarships) &&
-    value.scholarships.every(isScholarship) &&
-    isPaginationInfo(value.pagination)
-  );
+function parseLimit(params: SearchParams): number {
+  const num = Number(firstString(params.limit) || "20");
+  return PAGE_SIZE_OPTIONS.includes(num) ? num : 20;
 }
 
-async function loadScholarships(
-  filters: Partial<Record<FilterKey, string>>,
-  page: number,
-  pageSize: number,
-  sortBy: string,
-  sortOrder: string,
-) {
+async function loadInitialSearch(options: {
+  q: string;
+  mode: SearchMode;
+  filters: SearchFiltersState;
+  sortBy: SearchSortBy;
+  sortOrder: SortOrder;
+  limit: number;
+}): Promise<SearchResponsePayload> {
   const apiOrigin =
     process.env.SCHOLAREASE_API_URL ??
     (process.env.NODE_ENV === "development" ? "http://localhost:3000" : "");
@@ -219,89 +129,106 @@ async function loadScholarships(
   }
 
   const query = new URLSearchParams();
-  for (const key of filterKeys) {
-    const value = filters[key];
-    if (value) {
-      query.set(key, value);
-    }
+  if (options.q) query.set("q", options.q);
+  query.set("mode", options.mode);
+  query.set("sortBy", options.sortBy);
+  query.set("sortOrder", options.sortOrder);
+  query.set("limit", String(options.limit));
+  query.set("facets", "true");
+  query.set("highlights", "true");
+
+  const f = options.filters;
+  if (f.types.length) query.set("type", f.types.join(","));
+  if (f.categories.length) query.set("category", f.categories.join(","));
+  if (f.courseCategories.length) {
+    query.set("courseCategory", f.courseCategories.join(","));
   }
-  query.set("page", String(page));
-  query.set("limit", String(pageSize));
-  query.set("sortBy", sortBy);
-  query.set("sortOrder", sortOrder);
+  if (f.educationLevels.length) {
+    query.set("education", f.educationLevels.join(","));
+  }
+  if (f.genders.length) query.set("gender", f.genders.join(","));
+  if (f.states.length) query.set("state", f.states.join(","));
+  if (f.regions.length) query.set("region", f.regions.join(","));
+  if (f.minAmount) query.set("minAmount", f.minAmount);
+  if (f.maxAmount) query.set("maxAmount", f.maxAmount);
+  if (f.deadlineFrom) query.set("deadlineFrom", f.deadlineFrom);
+  if (f.deadlineTo) query.set("deadlineTo", f.deadlineTo);
+  if (f.status !== "all") query.set("status", f.status);
 
   const response = await fetch(
-    `${apiOrigin.replace(/\/+$/, "")}/api/v1/scholarships?${query.toString()}`,
+    `${apiOrigin.replace(/\/+$/, "")}/api/v1/search?${query.toString()}`,
     { cache: "no-store" },
   );
+
   if (!response.ok) {
-    const payload: unknown = await response.json();
-    const message =
-      typeof payload === "object" &&
-      payload !== null &&
-      "error" in payload &&
+    const payload = (await response.json().catch(() => ({}))) as {
+      error?: string;
+    };
+    throw new Error(
       typeof payload.error === "string"
         ? payload.error
-        : `Scholarship API returned ${response.status}.`;
-    throw new Error(message);
+        : `Search API returned ${response.status}.`,
+    );
   }
 
-  const payload: unknown = await response.json();
-  if (!isScholarshipResponse(payload)) {
-    throw new Error("Scholarship API returned an invalid response.");
-  }
-  return payload;
+  return (await response.json()) as SearchResponsePayload;
 }
 
 export default async function ScholarshipsPage({
   searchParams,
 }: PageProps<"/scholarships">) {
   const params = await searchParams;
-  const filters = getFilters(params);
-  const requestedPage = getRequestedPage(params);
-  const pageSize = getPageSize(params);
-  const { sortBy, sortOrder } = getSortParams(params);
-  let pageData: { scholarships: Scholarship[]; pagination: PaginationInfo } | null =
-    null;
-  let loadError = false;
-  let loadErrorMessage = "";
+  const q = firstString(params.q) || firstString(params.keyword);
+  const mode = parseMode(params);
+  const filters = parseFilters(params);
+  const { sortBy, sortOrder } = parseSort(params, Boolean(q));
+  const limit = parseLimit(params);
+
+  let data: SearchResponsePayload | null = null;
+  let loadError = "";
 
   try {
-    pageData = await loadScholarships(
+    data = await loadInitialSearch({
+      q,
+      mode,
       filters,
-      requestedPage,
-      pageSize,
       sortBy,
       sortOrder,
-    );
+      limit,
+    });
   } catch (error) {
-    console.error("Could not load the scholarship browser page.", error);
-    loadErrorMessage =
+    console.error("Could not load scholarships via search API.", error);
+    loadError =
       error instanceof Error ? error.message : "Unable to load scholarships.";
-    loadError = true;
   }
 
-  const scholarships = pageData?.scholarships ?? [];
-  const pagination = pageData?.pagination ?? {
-    currentPage: 1,
-    pageSize,
-    totalRecords: 0,
-    totalPages: 0,
+  const initialScholarships: ScholarshipSearchResult[] = data?.results ?? [];
+  const initialPagination: CursorPaginationMeta = data?.pagination ?? {
+    strategy: "search_sequence_token",
+    pageSize: limit,
     hasNextPage: false,
     hasPreviousPage: false,
+    nextCursor: null,
+    previousCursor: null,
+    estimatedTotal: null,
   };
+  const initialFacets: FacetSummary | undefined = data?.facets;
+  const initialResolvedMode: ResolvedSearchMode =
+    data?.resolvedMode ?? "keyword";
+
   return (
     <ScholarshipSearchBrowser
-      initialScholarships={scholarships}
-      initialPagination={pagination}
+      initialScholarships={initialScholarships}
+      initialPagination={initialPagination}
+      initialFacets={initialFacets}
+      initialQuery={q}
+      initialMode={mode}
+      initialResolvedMode={initialResolvedMode}
       initialFilters={filters}
       initialSortBy={sortBy}
       initialSortOrder={sortOrder}
-      initialError={loadError ? loadErrorMessage : ""}
-      educationLevels={educationLevels}
-      states={states}
-      categories={categories}
-      courseCategories={courseCategories}
+      initialError={loadError}
+      initialMeta={data?.meta}
     />
   );
 }

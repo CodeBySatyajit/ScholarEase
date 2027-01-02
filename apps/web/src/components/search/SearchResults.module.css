@@ -1,0 +1,121 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.header h2 {
+  margin: 0;
+  color: #0f172a;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.statusLine {
+  margin: 0.25rem 0 0;
+  color: #64748b;
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.modeBadge,
+.countBadge {
+  padding: 0.34rem 0.85rem;
+  border: 1px solid #ddd6fe;
+  border-radius: 999px;
+  color: #4c1d95;
+  background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.95rem;
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+  color: #3730a3;
+  background: #eef2ff;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.cardList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  align-items: stretch;
+  justify-items: center;
+  gap: 1.3rem;
+  transition: opacity 0.15s ease;
+}
+
+.dimmed {
+  opacity: 0.6;
+}
+
+.message {
+  padding: 2rem;
+  border: 1px solid #eef0f5;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff 0%, #f5f7fb 100%);
+  box-shadow: 0 12px 32px rgb(3 2 19 / 6%);
+  text-align: center;
+}
+
+.message h3 {
+  margin: 0 0 0.75rem;
+  color: #1e293b;
+}
+
+.message p {
+  margin: 0 0 1.25rem;
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  min-height: 2.75rem;
+  padding: 0.65rem 1.35rem;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primaryBtn {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+  box-shadow: 0 10px 24px rgb(124 58 237 / 28%);
+}
+
+.secondaryBtn {
+  border: 1px solid #dfe3ef;
+  color: #334155;
+  background: #fff;
+}
+
+@media (max-width: 560px) {
+  .cardList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

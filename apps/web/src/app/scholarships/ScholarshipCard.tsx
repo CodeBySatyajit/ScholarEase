@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { apiRequest } from "@/lib/api";
+import type { SearchHighlight } from "@/lib/searchApi";
 import SaveScholarshipButton from "@/components/SaveScholarshipButton";
 import styles from "./ScholarshipCard.module.css";
 
@@ -62,14 +63,32 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
+function renderHighlights(highlights: SearchHighlight[] | undefined, path: string, fallback: string) {
+  const match = highlights?.find((item) => item.path === path);
+  if (!match || !match.texts.length) {
+    return fallback;
+  }
+  return match.texts.map((segment, index) =>
+    segment.type === "hit" ? (
+      <mark key={`${path}-${index}`} className={styles.searchHit}>
+        {segment.value}
+      </mark>
+    ) : (
+      <span key={`${path}-${index}`}>{segment.value}</span>
+    ),
+  );
+}
+
 export default function ScholarshipCard({
   scholarship,
   variant = "browser",
   showSave = true,
+  highlights,
 }: {
   scholarship: Scholarship;
   variant?: "browser" | "home";
   showSave?: boolean;
+  highlights?: SearchHighlight[];
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const requestRef = useRef<AbortController | null>(null);
@@ -139,7 +158,7 @@ export default function ScholarshipCard({
         </div>
 
         <div className={styles.cardInfo}>
-          <h2>{scholarship.title}</h2>
+          <h2>{renderHighlights(highlights, "title", scholarship.title)}</h2>
           <p>
             <span aria-hidden="true">₹</span> Amount :{" "}
             {formatAmount(scholarship.Amount)}
@@ -154,6 +173,24 @@ export default function ScholarshipCard({
               ? `${scholarship.Eligibility.substring(0, 50)}...`
               : scholarship.Eligibility}
           </p>
+          {(() => {
+            const snippet = highlights?.find((item) => item.path !== "title");
+            if (!snippet || !snippet.texts.length) return null;
+            return (
+              <p className={styles.snippet}>
+                <strong>{snippet.path}:</strong>{" "}
+                {snippet.texts.map((seg, idx) =>
+                  seg.type === "hit" ? (
+                    <mark key={idx} className={styles.searchHit}>
+                      {seg.value}
+                    </mark>
+                  ) : (
+                    <span key={idx}>{seg.value}</span>
+                  ),
+                )}
+              </p>
+            );
+          })()}
         </div>
 
         <button

@@ -117,6 +117,6 @@ registerSchema.pre("save", async function () {
   this.Password = await bcrypt.hash(this.Password, salt);
 });
 
-const User = mongoose.model("User", registerSchema);
+const User = mongoose.models.User || mongoose.model("User", registerSchema);
 
 module.exports = User;

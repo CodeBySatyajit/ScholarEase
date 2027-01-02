@@ -1,0 +1,89 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 1.3rem;
+  margin-top: 1rem;
+}
+
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  border: 1px solid #eef0f5;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fff 0%, #f5f7fb 100%);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.pill,
+.smallPill,
+.titleLine,
+.titleLineShort,
+.metaLine,
+.buttonLine {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #eef0f6 25%, #e2e8f0 50%, #eef0f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+.pill {
+  width: 5rem;
+  height: 1.4rem;
+  border-radius: 999px;
+}
+
+.smallPill {
+  width: 4rem;
+  height: 1.4rem;
+  border-radius: 999px;
+}
+
+.titleLine {
+  width: 92%;
+  height: 1.25rem;
+}
+
+.titleLineShort {
+  width: 68%;
+  height: 1.25rem;
+}
+
+.metaLine {
+  width: 80%;
+  height: 0.95rem;
+}
+
+.buttonLine {
+  width: 100%;
+  height: 2.7rem;
+  margin-top: auto;
+  border-radius: 14px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill,
+  .smallPill,
+  .titleLine,
+  .titleLineShort,
+  .metaLine,
+  .buttonLine {
+    animation: none;
+  }
+}

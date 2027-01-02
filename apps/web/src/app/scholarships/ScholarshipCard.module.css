@@ -186,6 +186,33 @@
   color: #334155;
 }
 
+.searchHit {
+  padding: 0 0.14rem;
+  border-radius: 4px;
+  color: #3730a3;
+  background: #e0e7ff;
+  font-weight: 700;
+}
+
+.snippet {
+  padding: 0.45rem 0.6rem;
+  border-left: 3px solid #818cf8;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem !important;
+  line-height: 1.45 !important;
+}
+
+.aiMatchTag {
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  color: #4c1d95;
+  background: #ede9fe;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 .applyButton,
 .confirmButton {
   position: relative;

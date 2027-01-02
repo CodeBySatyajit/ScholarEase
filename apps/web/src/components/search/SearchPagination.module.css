@@ -1,0 +1,73 @@
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid #e3e6ef;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.limitSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.limitSelect select {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid #dfe3eb;
+  border-radius: 8px;
+  color: #334155;
+  background: #fff;
+  font: inherit;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controls button {
+  min-height: 2.4rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid #dfe3eb;
+  border-radius: 10px;
+  color: #334155;
+  background: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.controls button:hover:not(:disabled) {
+  border-color: #818cf8;
+  color: #3730a3;
+  background: #eef2ff;
+}
+
+.controls button:disabled {
+  color: #94a3b8;
+  background: #f8fafc;
+  cursor: not-allowed;
+}
+
+.pagePill {
+  padding: 0.45rem 0.85rem;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  font-weight: 700;
+}
